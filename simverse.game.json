@@ -2,9 +2,10 @@
   "schemaVersion": 1,
   "enabled": true,
   "title": "Ball Arena",
-  "version": "2.2.5",
+  "version": "2.2.6",
   "source": {
-    "type": "html",
-    "path": "index.html"
+    "type": "directory",
+    "root": "game",
+    "entry": "index.html"
   }
 }
