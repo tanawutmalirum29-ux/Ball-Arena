@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "title": "Ball Arena",
+  "version": "2.2.5",
+  "source": {
+    "type": "html",
+    "path": "index.html"
+  }
+}
