@@ -1,4 +1,4 @@
-# Ball Arena — v2.2.13
+# Ball Arena — v2.2.14
 
 เกม Auto Battle 1v1 / 2v2 สำหรับ SimVerse Studio v0.18 ขึ้นไป
 
@@ -7,7 +7,10 @@
 - `simverse.game.json` — manifest สำหรับ GitHub Game Library; source เป็น directory, root `game`, entry `index.html`
 - `game/index.html` — หน้าเกมและรายการทรัพยากร
 - `game/css/style.css` — รูปแบบ UI
-- `game/js/game.js` — ฟิสิกส์, สกิล, สมดุล, Canvas, UI และ SimVerse SDK
+- `game/js/game.js` — ฟิสิกส์, สกิล, Canvas, UI และ SimVerse SDK
+- `game/js/balance.js` — ค่าพลังพื้นฐานและตัวปรับสำหรับ 1v1/2v2; ทศนิยม 3 ตำแหน่ง, สร้าง profile ใหม่ทุกครั้งที่ reset
+- `tests/balance-test.cjs` — ทดสอบฟิสิกส์แบบ deterministic ด้วย Node.js; รัน `node tests/balance-test.cjs`
+- `tests/results/v2.2.14-balance.json` — ผลเปรียบเทียบก่อน/หลังจาก seed อิสระ
 - `game/assets/images/characters/` — ภาพตัวละคร 6 ภาพ
 - `game/assets/images/skills/` — ภาพอาวุธและสกิล 6 ภาพ
 - `game/assets/audio/r15.wav` — เสียง R15 ต้นฉบับ; เสียงเอฟเฟกต์สังเคราะห์ยังอยู่ใน Web Audio ของเกม
@@ -41,3 +44,11 @@ QA: syntax และฟิสิกส์จริงผ่าน mocked DOM/Can
 ## v2.2.13 — AY field cap
 
 วงรักเทสลดจาก 4–8 เหลือ 4–5 วงที่ลงพื้นต่ออายหนึ่งคนหลังช่วงเริ่มต้น. เว้นช่วงปา 0.60–0.75s (ช่วงแรก 0.60–0.65s), อายุ 3s นับหลังลงพื้น. ไม่เปลี่ยนรัศมี ดาเมจ Slow หรือ Heart Storm. ปรับสถานะ FIELD ให้แสดง /5 จาก config. QA: จำลองฟิสิกส์ 30 รอบ รอบละ 60s ทั้ง 1v1/2v2 กับ immortal; จำนวนวงไม่เกิน 5 ต่อเจ้าของ และหลัง 3.5s อยู่ที่ 4–5 ตลอดการทดสอบ. ใช้ mocked DOM/Canvas ไม่ใช่เบราว์เซอร์จริง; ยังไม่ได้ทดสอบ SimVerse deployed.
+
+## v2.2.14 — Mode-aware balance
+
+ค่าพลังใช้ชุด D ที่ผ่านการทดลอง: เก้า bite 4.750, R15 21.750/CD 3.450s, lunge CD 3.900s; กล้า shot 9.400, wall interval 0.225s; เทส 2v2 reel base 10.750, shark 23.500/CD 4.000s; อาย 1v1 melee 7.650/CD 1.020s/reach 70/approach 220/aimEvery 3, 2v2 field DPS 6.000; ผอ. 2v2 wave damage 16.500/12.500/9.500/6.500, CD 8.250s, slow durations 1.200/0.900/0.650/0.420s; พีเดิม. HP 100 ทุกตัว. วงรักเทส 4–5, บ้านชิ้นสุดท้าย และฟิสิกส์พุ่งเดิม. ค่าพลังหลักและสกิลแยกจาก engine; immutable defaults, reset เลือก profile ตาม mode, ไม่ปัดเศษระหว่าง simulation. คูลดาวน์จริงยังขึ้นกับ tick 120Hz.
+
+กำแพงกล้าธรรมดาและอัลติให้ฝ่ายเดียวกันเดิน/ยิง/พุ่งผ่านได้, ใช้ team filter ในการตรวจเส้นทางของเกาะและเหวี่ยง. ผู้ถูกลาก/เหวี่ยงยังติดกำแพงที่เป็นศัตรูกับตัวเอง; การชนระหว่างคู่ต่อสู้ยังป้องกันการโจมตีทะลุกำแพง. กำแพงอัลติทำลายไม่ได้, แสดงสีทีมบนแกนกำแพง. ไม่เปลี่ยน SDK, asset หรือระบบเสียง.
+
+QA: โค้ด v2.2.13 เทียบ source v2.2.14 จริงที่ 120Hz, seed อิสระ 24000–24049 สำหรับ 1v1 สลับฝั่ง (1,500 ต่อเวอร์ชัน); 2v2 ครบ 45 คู่ทีมที่ไม่มีตัวซ้ำ สลับฝั่งและ 3 seed ต่อคู่ (270 ต่อเวอร์ชัน). รวม 3,540 แมตช์, ทั้งหมดจบ KO, ตรวจ finite HP/damage/position. อัตราชนะ 1v1 ก่อน/หลัง (%): KAO 54.2/43.8, KLA 47.2/48.6, TES 50.2/46.8, AY 35.4/52.8, ING 54.0/51.6, PEE 56.4/53.2. 2v2: KAO 52.778/47.222, KLA 38.889/47.778, TES 33.333/45.000, AY 65.000/57.778, ING 66.111/56.111, PEE 43.889/46.111. ตรวจสลับ mode/reset, กำแพงทั้งสองชนิด, กระสุน, พุ่ง, เกาะ, เหวี่ยง, cap วง 4–5 ผ่าน. ผลเป็น simulation ด้วย mocked DOM/Canvas ไม่ใช่ browser จริง; ไม่ได้ทดสอบ SimVerse deployed. Matchup บางคู่ยังแพ้ทางชัด เช่น KLA vs AY 22:78 และ KAO vs TES 71:21 (8 draws); ไม่ถือว่าสมดุลทุกคู่.
