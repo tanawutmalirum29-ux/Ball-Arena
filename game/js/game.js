@@ -17,7 +17,7 @@ const classes={
 const LUNGE={"initial":1.25,"cooldown":3.8,"min":160,"max":360,"distance":100,"fraction":0.7,"duration":0.2};
 const ULT={initial:6,cooldown:14,wallInterval:.25,dropInterval:.36,fallTime:.48,dodge:.24,damage:4,range:46,houseFallTime:.78,houseDodge:.38,houseDamage:6,houseRange:75};
 const ASSEMBLY={initial:2.8,cooldown:7.5,warning:.65,travel:1.2,fade:.25,damageNear:18,damageMid:14,damageFar:10,damageEdge:7,stunNear:.48,stunMid:.34,stunFar:.22,stunEdge:.12,slowNear:1.35,slowMid:1.0,slowFar:.72,slowEdge:.46,quote:'เสียง 1500 คนไม่ดังเลยย'};
-const LOVE={min:4,max:8,life:3,radius:48,dps:6.2,aimEvery:4,lead:0.44,scatter:25,slowFactor:0.5,extraSlowFactor:0.75,minSpeedFactor:0.25,flight:.25,firstThrow:.10,damageInterval:.25};
+const LOVE={min:4,max:5,life:3,radius:48,dps:6.2,aimEvery:4,lead:0.44,scatter:25,slowFactor:0.5,extraSlowFactor:0.75,minSpeedFactor:0.25,flight:.25,firstThrow:.10,damageInterval:.25};
 const BANK={initial:4.5,cooldown:11,count:3,interval:.22,speed:830,radius:10,damage:3.5,life:2.3};
 const HEART={initial:3.5,cooldown:12,count:3,interval:.50,flight:.55,lock:.12,radius:84,damage:8,slow:.5,fade:.32,deficit:15};
 const keys=Object.keys(classes),settings={mode:'1v1',a1:'kao',a2:'kla',b1:'kla',b2:'kao',seed:42,autoSeed:true,resolution:'1080x1920',speed:1,timeLimit:60,intro:true,effects:true,showDamage:true,theme:'neon',skillOffset:0,skillLength:1,practice:true,assist:0.65,pressure:true,arenaStyle:'classic',showTrails:true};
@@ -185,8 +185,8 @@ function updateBikes(dt,bs){const a=arena;for(let i=state.bikes.length-1;i>=0;i-
   const p={owner:owner.id,team:owner.team,sx:owner.x,sy:owner.y,x,y,launched:state.elapsed,landAt:state.elapsed+LOVE.flight};
   state.loveFlights.push(p);owner.loveThrows++;
   // First few throws use the faster part of the range, then uniform random gaps.
-  // Quantize to the 120 Hz physics clock so the 3 / 8 and 3 / 4 limits remain exact.
-  const min=LOVE.life/LOVE.max,max=owner.loveThrows<4?.45:LOVE.life/LOVE.min;
+  // Quantize to 120 Hz: 3 / 5 through 3 / 4 seconds keeps 4–5 landed marks after warmup.
+  const min=LOVE.life/LOVE.max,max=owner.loveThrows<4?Math.min(min+.05,LOVE.life/LOVE.min):LOVE.life/LOVE.min;
   const gap=Math.ceil((min+rng()*(max-min))*120-1e-9)/120;
   owner.loveNext=state.elapsed+gap;
   burst(owner.x,owner.y,'#ff9ed6',4);
@@ -224,7 +224,7 @@ function updateBikes(dt,bs){const a=arena;for(let i=state.bikes.length-1;i>=0;i-
    if(b.loveDamage>1e-8&&(state.elapsed+1e-8>=b.loveDamageAt||b.loveStacks===0||b.hp<=0))flushLoveDamage(b);
   }
  }
- // AY ultimate: independent of floor traps and their 4–8 count. Real airborne projectiles.
+ // AY ultimate: independent of floor traps and their 4–5 count. Real airborne projectiles.
  function updateHearts(dt,bs){
   for(const b of state.balls){if(!classes[b.key].love)continue;
    if(b.hp<=0){b.heartCast=null;continue;}
@@ -562,7 +562,7 @@ const controls=[
  status('kaoSkill','Battle','เก้า · Cling Bite / R15',()=>{let riders=state.balls.filter(b=>b.key==='kao');return riders.length?riders.map(b=>{if(b.hp<=0)return 'KO';const cling=state.reels.some(p=>p.target===b.id&&p.counter)?'COUNTER BITE':state.clings.some(p=>p.owner===b.id)?'BITE ACTIVE':b.clingCool<=0?'BITE READY':'BITE '+b.clingCool.toFixed(1)+'s';const r15=state.bikes.some(p=>p.owner===b.id)?'R15 ACTIVE':b.dashCool<=0?'R15 READY':'R15 '+b.dashCool.toFixed(1)+'s';return cling+' · '+r15+' · '+(b.lunge?'LUNGE ACTIVE':b.lungeCool<=0?'LUNGE READY':'LUNGE '+b.lungeCool.toFixed(1)+'s');}).join(' / '):'ไม่ได้เลือก';}),
  status('klaSkill','Battle','กล้า · Double Wall / Ultimate',()=>{const builders=state.balls.filter(b=>b.key==='kla');return builders.length?builders.map(b=>b.hp<=0?'KO':b.cast?'ULT '+(b.cast.walls<4?'WALL '+b.cast.walls+'/4':'DROP '+b.cast.sent+'/'+b.cast.total):'WALL '+b.buildCool.toFixed(1)+'s · ULT '+b.ultCool.toFixed(1)+'s').join(' / '):'ไม่ได้เลือก';}),
  status('tesSkill','Battle','เทส · Hook Spin / Shark',()=>{const anglers=state.balls.filter(b=>b.key==='tes');return anglers.length?anglers.map(b=>{if(b.hp<=0)return 'KO';const reel=state.reels.some(p=>p.owner===b.id),shark=state.sharks.some(p=>p.owner===b.id);const hook=reel?'HOOK ACTIVE':b.reelCool<=0?'HOOK READY':'HOOK '+b.reelCool.toFixed(1)+'s';const bite=shark?'SHARK ACTIVE':b.sharkCool<=0?'SHARK READY':'SHARK '+b.sharkCool.toFixed(1)+'s';return hook+' · '+bite;}).join(' / '):'ไม่ได้เลือก';}),
- status('aySkill','Battle','อาย · รักเทส',()=>{const lovers=state.balls.filter(b=>b.key==='ay');return lovers.length?lovers.map(b=>{if(b.hp<=0)return 'KO';const active=state.loveMarks.filter(p=>p.owner===b.id).length;const flying=state.loveFlights.filter(p=>p.owner===b.id).length;return 'FIELD '+active+'/8 · AIR '+flying+' · THROW '+Math.max(0,b.loveNext-state.elapsed).toFixed(2)+'s · '+(b.heartCast?'ULT '+b.heartCast.sent+'/'+HEART.count:b.heartCool<=1e-8?'ULT READY · HP GAP 15':'ULT '+b.heartCool.toFixed(1)+'s');}).join(' / '):'ไม่ได้เลือก';}),
+ status('aySkill','Battle','อาย · รักเทส',()=>{const lovers=state.balls.filter(b=>b.key==='ay');return lovers.length?lovers.map(b=>{if(b.hp<=0)return 'KO';const active=state.loveMarks.filter(p=>p.owner===b.id).length;const flying=state.loveFlights.filter(p=>p.owner===b.id).length;return 'FIELD '+active+'/'+LOVE.max+' · AIR '+flying+' · THROW '+Math.max(0,b.loveNext-state.elapsed).toFixed(2)+'s · '+(b.heartCast?'ULT '+b.heartCast.sent+'/'+HEART.count:b.heartCool<=1e-8?'ULT READY · HP GAP 15':'ULT '+b.heartCool.toFixed(1)+'s');}).join(' / '):'ไม่ได้เลือก';}),
  status('piSkill','Battle','พี · Frog Barrage',()=>{const monks=state.balls.filter(b=>b.key==='pi');return monks.length?monks.map(b=>{if(b.hp<=0)return 'KO';return 'RAPID SHOT · ATK '+classes.pi.damage.toFixed(1)+' · RATE '+classes.pi.rate.toFixed(2)+'s · '+(b.bankCast?'GEOMETRY '+(BANK.count-b.bankCast.left)+'/'+BANK.count:'ULT '+b.bankCool.toFixed(1)+'s');}).join(' / '):'ไม่ได้เลือก';}),
  status('ingSkill','Battle','ผอ. อิงฟ้า · Assembly Call',()=>{const bs=state.balls.filter(b=>b.key==='ing');return bs.length?bs.map(b=>b.hp<=0?'KO':state.assembly.some(p=>p.owner===b.id&&!p.fired)?'ASSEMBLY!':'CALL '+b.assemblyCool.toFixed(1)+'s').join(' / '):'ไม่ได้เลือก';}),
  status('hpStatus','Battle','HP รวม',()=>[0,1].map(t=>state.balls.filter(b=>b.team===t).some(b=>classes[b.key].immortal)?'∞':Math.ceil(state.balls.filter(b=>b.team===t).reduce((s,b)=>s+b.hp,0))).join(' vs ')),
