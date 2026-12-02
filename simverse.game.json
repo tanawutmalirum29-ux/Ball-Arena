@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "enabled": true,
   "title": "Ball Arena",
-  "version": "2.2.8",
+  "version": "2.2.9",
   "source": {
     "type": "directory",
     "root": "game",

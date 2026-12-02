@@ -1,4 +1,4 @@
-# Ball Arena — v2.2.8
+# Ball Arena — v2.2.9
 
 เกม Auto Battle 1v1 / 2v2 สำหรับ SimVerse Studio v0.18 ขึ้นไป
 
