@@ -1,5 +1,6 @@
 // Each layer specifies waveform, start/end frequency (Hz), duration, gain and delay.
 const arenaSoundLayers = {
+  lunge: [['noise',600,2400,.115,.075],['triangle',220,510,.105,.055]],
   directionTick: [['triangle',1450,780,.035,.065],['noise',3100,1900,.022,.025]],
   directionLock: [['sine',740,740,.12,.085],['triangle',1109,1109,.17,.055,.055]],
   fightStart: [['triangle',440,660,.12,.085],['sine',880,880,.21,.09,.08]],
