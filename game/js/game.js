@@ -20,7 +20,9 @@ const LOVE={min:4,max:8,life:3,radius:48,dps:6.2,aimEvery:4,lead:0.44,scatter:25
 const BANK={initial:4.5,cooldown:11,count:3,interval:.22,speed:830,radius:10,damage:3.5,life:2.3};
 const HEART={initial:3.5,cooldown:12,count:3,interval:.50,flight:.55,lock:.12,radius:84,damage:8,slow:.5,fade:.32,deficit:15};
 const keys=Object.keys(classes),settings={mode:'1v1',a1:'kao',a2:'kla',b1:'kla',b2:'kao',seed:42,autoSeed:true,resolution:'1080x1920',speed:1,timeLimit:60,intro:true,effects:true,showDamage:true,theme:'neon',skillOffset:0,skillLength:1,practice:true,assist:0.65,pressure:true,arenaStyle:'classic',showTrails:true};
-let hosted=false,audio=null,audioOut=null,skillBuffer=null,skillDecode=null,skillVoice=null;
+let hosted=false,audio=null,audioOut=null,skillBuffer=null,skillDecode=null;
+const bikeVoices=new Map(), previewVoice=Symbol('preview');
+let previewGeneration=0;
 const skillAudioElement=document.getElementById('asset-r15');
 
 const peFace=document.getElementById('asset-peFace'),frogFace=document.getElementById('asset-frogFace');
@@ -35,9 +37,9 @@ function makeBall(id,team,key,x,y,angle){let c=classes[key],v=c.speed;return{id,
 // Every fresh scene gets its own seed by default. Pausing, resuming and Hosted UI never reseed.
 function freshSeed(){const v=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(v);else v[0]=Math.floor(Math.random()*4294967296);return v[0]===settings.seed?(v[0]+1)>>>0:v[0];}
 function reset(){stopSkillAudio();acc=0;if(settings.autoSeed)settings.seed=freshSeed();state={phase:'ready',frozen:false,paused:false,elapsed:0,introT:0,endT:0,winner:null,reason:'',matchSeed:settings.seed>>>0,rng:settings.seed>>>0,balls:[],shots:[],bankShots:[],bikes:[],walls:[],furniture:[],loveMarks:[],loveFlights:[],hearts:[],assembly:[],hooks:[],clings:[],reels:[],sharks:[],particles:[],floats:[],shake:0,hits:0,events:[]};let n=settings.mode==='2v2'?2:1;for(let team=0;team<2;team++)for(let i=0;i<n;i++){let f=n===1?.5:(i===0?.30:.70),pos=worldPoint(arena.w*f,arena.h*(team===0?.23:.77)),opening=rng()*TAU;state.balls.push(makeBall(team*2+i,team,settings[(team===0?'a':'b')+(i+1)],pos.x,pos.y,opening));}draw();syncUI();}
-function start(){if(state.phase==='ready'){state.phase=settings.intro?'intro':'fight';state.introT=0;state.paused=false;}else if(state.phase==='end'){reset();start();}else {state.paused=false;state.frozen=false;}syncUI();}
+function start(){if(state.phase==='ready'){stopSkillAudio();state.phase=settings.intro?'intro':'fight';state.introT=0;state.paused=false;}else if(state.phase==='end'){reset();start();}else {const wasPaused=state.paused||state.frozen;state.paused=false;state.frozen=false;if(wasPaused)resumeBikeAudio();}syncUI();}
 function restart(){reset();start();}
-function pause(){if(['intro','fight'].includes(state.phase)){if(state.frozen){state.frozen=false;state.paused=false;}else state.paused=!state.paused;if(state.paused)stopSkillAudio();syncUI();}}
+function pause(){if(['intro','fight'].includes(state.phase)){if(state.frozen){state.frozen=false;state.paused=false;}else state.paused=!state.paused;if(state.paused)stopSkillAudio();else resumeBikeAudio();syncUI();}}
 function alive(){return state.balls.filter(b=>b.hp>0);}
 function target(b){let best=null,dist=Infinity;for(const t of state.balls){if(t.team===b.team||t.hp<=0)continue;let d=(t.x-b.x)**2+(t.y-b.y)**2;if(d<dist){best=t;dist=d;}}return best;}
 function distSegment(px,py,x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(px-x1-t*dx,py-y1-t*dy);}
@@ -58,10 +60,11 @@ function summonBike(b,t){
  let x=clamp(b.x-ux*85,a.x+20,a.x+a.w-20),y=clamp(b.y-uy*85,a.y+20,a.y+a.h-20);if(segmentBlocked(b.x,b.y,x,y,29)){x=b.x;y=b.y;}
  const lead=Math.min(.25,Math.hypot(t.x-x,t.y-y)/780)*0.8;
  const angle=Math.atan2(t.y+t.vy*lead-y,t.x+t.vx*lead-x);
- state.bikes.push({owner:b.id,team:b.team,x,y,vx:Math.cos(angle)*780,vy:Math.sin(angle)*780,angle,life:1.3,canBreakWall:true});
+ const bike={owner:b.id,team:b.team,x,y,vx:Math.cos(angle)*780,vy:Math.sin(angle)*780,angle,life:1.3,canBreakWall:true};state.bikes.push(bike);
  state.events.unshift({text:'KAO · R15 SUMMON',team:b.team,time:state.elapsed});state.events.length=Math.min(3,state.events.length);
- burst(x,y,'#ffd322',16);playSkillAudio();
+ burst(x,y,'#ffd322',16);playSkillAudio(bike);
 }
+function removeBike(i){const p=state.bikes[i];if(p)stopSkillAudio(p);state.bikes.splice(i,1);}
 function updateBikes(dt,bs){const a=arena;for(let i=state.bikes.length-1;i>=0;i--){const p=state.bikes[i],ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
   let barrier=firstWall(ox,oy,p.x,p.y,29);
   if(barrier&&p.canBreakWall&&!barrier.wall.large&&barrier.wall.team!==p.team){
@@ -74,11 +77,11 @@ function updateBikes(dt,bs){const a=arena;for(let i=state.bikes.length-1;i>=0;i-
   if(barrier){
    blockProjectile(p,ox,oy,classes.kao.bikeDamage,29,barrier);
    event(barrier.wall,'KLA WALL BLOCKED R15');
-   state.bikes.splice(i,1);continue;
+   removeBike(i);continue;
   }
   const victims=bs.filter(t=>t.hp>0&&t.team!==p.team&&distSegment(t.x,t.y,ox,oy,p.x,p.y)<t.r+25).sort((u,v)=>Math.hypot(u.x-ox,u.y-oy)-Math.hypot(v.x-ox,v.y-oy));
- if(victims.length){const t=victims[0],owner=state.balls.find(b=>b.id===p.owner);hit(owner,t,classes[owner.key].bikeDamage,'bike');t.stun=Math.max(t.stun,.24);t.vx+=p.vx*.26;t.vy+=p.vy*.26;burst(t.x,t.y,'#ffd322',26);state.bikes.splice(i,1);}
- else if(p.life<=0||p.x<a.x-55||p.x>a.x+a.w+55||p.y<a.y-55||p.y>a.y+a.h+55)state.bikes.splice(i,1);
+ if(victims.length){const t=victims[0],owner=state.balls.find(b=>b.id===p.owner);hit(owner,t,classes[owner.key].bikeDamage,'bike');t.stun=Math.max(t.stun,.24);t.vx+=p.vx*.26;t.vy+=p.vy*.26;burst(t.x,t.y,'#ffd322',26);removeBike(i);}
+ else if(p.life<=0||p.x<a.x-55||p.x>a.x+a.w+55||p.y<a.y-55||p.y>a.y+a.h+55)removeBike(i);
 }}
  // Continuous collision against a wall capsule, not only final overlap.
  function wallGap(w,x,y){return distSegment(x,y,w.x1,w.y1,w.x2,w.y2);}
@@ -329,7 +332,7 @@ function updateBanks(dt,bs){
   if(gone||p.life<=0)state.bankShots.splice(i,1);
  }
 }
- function step(dt){if(state.paused||state.frozen)return;if(state.phase==='intro'){state.introT+=dt;if(state.introT>=3.2)state.phase='fight';return;}if(state.phase==='end'){state.endT+=dt;return;}if(state.phase!=='fight')return;state.elapsed+=dt;const a=arena,bs=alive();
+ function step(dt){if(state.paused||state.frozen)return;if(state.phase==='intro'){const before=state.introT;state.introT+=dt;introAudio(before,state.introT);if(state.introT>=3.2)state.phase='fight';return;}if(state.phase==='end'){state.endT+=dt;return;}if(state.phase!=='fight')return;state.elapsed+=dt;const a=arena,bs=alive();
 for(const b of bs){const c=classes[b.key];b.cool=Math.max(0,b.cool-dt);b.wallContact=Math.max(0,b.wallContact-dt);if(c.architect){b.buildCool=Math.max(0,b.buildCool-dt);b.ultCool=Math.max(0,b.ultCool-dt);}if(c.angler){b.reelCool=Math.max(0,b.reelCool-dt);b.sharkCool=Math.max(0,b.sharkCool-dt);}if(c.clinger)b.clingCool=Math.max(0,b.clingCool-dt);b.clingImmune=Math.max(0,b.clingImmune-dt);b.contact=Math.max(0,b.contact-dt);b.flash=Math.max(0,b.flash-dt);b.slow=Math.max(0,b.slow-dt);b.stun=Math.max(0,b.stun-dt);if(b.burn>0){let d=Math.min(dt,b.burn);b.burn-=d;let owner=state.balls.find(x=>x.id===b.burnOwner);if(c.immortal){let burn=3*d*(c.armor||1);b.taken+=burn;if(owner)owner.damage+=burn;}else if(b.hp<=3*d*(c.armor||1))hit(owner,b,3*d,'burn');else {let burn=3*d*(c.armor||1);b.hp-=burn;b.taken+=burn;if(owner)owner.damage+=burn;}}if(b.hp<=0||state.reels.some(p=>p.target===b.id)||state.clings.some(p=>p.owner===b.id))continue;
 if(b.cast){b.vx=b.vy=0;continue;}if(c.architect&&b.ultCool===0&&startUltimate(b))continue;
 const thrown=state.elapsed<b.throwUntil;let v=Math.hypot(b.vx,b.vy);if(v<1){b.vx=c.speed;b.vy=0;v=c.speed;}let enemy=target(b);if(enemy&&settings.assist>0&&b.stun===0&&!thrown){let dx=enemy.x-b.x,dy=enemy.y-b.y,dist=Math.hypot(dx,dy)||1;let direction=c.type==='shot'&&dist<150?-0.22:c.type==='shot'?0.10:1;let accel=settings.assist*(c.type==='shot'?110:(c.approach||210))*direction; b.vx+=dx/dist*accel*dt;b.vy+=dy/dist*accel*dt;v=Math.hypot(b.vx,b.vy)||1;}if(c.dash){b.dashCool=Math.max(0,b.dashCool-dt);if(enemy&&b.stun===0&&b.dashCool===0){summonBike(b,enemy);b.dashCool=c.bikeCooldown;}if(enemy)b.angle=Math.atan2(enemy.y-b.y,enemy.x-b.x);}let want=c.speed*(b.slow>0?.61:1)*loveSpeedFactor(b.loveStacks)*(b.stun>0?.34:1);let f=clamp((want/v-1)*dt*(thrown?1.15:b.loveStacks>0&&v>want?12:3),-.25,.25);b.vx*=1+f;b.vy*=1+f;moveBall(b,b.x+b.vx*dt,b.y+b.vy*dt,true);b.angle+=c.spin?c.spin*b.spin*dt*(b.stun>0?.25:1):0;
@@ -359,6 +362,8 @@ function drawBank(p){const a=Math.atan2(p.vy,p.vx);ctx.save();ctx.translate(p.x,
 function drawAssembly(p){ctx.save();if(!p.fired){const t=clamp(p.age/ASSEMBLY.warning,0,1),r=42+72*t;ctx.globalAlpha=.85;circle(p.x,p.y,r,'#91f9bb18');ctx.strokeStyle='#9ff1cb';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();}else{const alpha=clamp(1-(p.age-ASSEMBLY.warning-ASSEMBLY.travel)/Math.max(.001,ASSEMBLY.fade),0,1);ctx.globalAlpha=Math.max(.35,alpha);const wave=p.wave;for(const k of [.18,.46,.74,1]){const rr=Math.max(0,wave-(1-k)*110);if(rr>8){ctx.strokeStyle=k===.18?'#dfffea':k===.46?'#c5ffd6':k===.74?'#9ff1cb':'#6ee6b8';ctx.lineWidth=k===.18?6:k===.46?5:k===.74?4:3;ctx.beginPath();ctx.arc(p.x,p.y,rr,0,TAU);ctx.stroke();}}}ctx.setLineDash([]);ctx.restore();}
 function drawAssemblyQuote(p){const a=arena,w=286,x=clamp(p.x,a.x+w/2+6,a.x+a.w-w/2-6),y=clamp(p.y-85,a.y+48,a.y+a.h-22);fillRect(x-w/2,y-16,w,32,9,'#123a2fee');text(ASSEMBLY.quote,x,y,17,'#f1fff5','center',850);if(p.fired)text('ทั่วแมพ · ใกล้แรง ไกลเบา',x,y+24,12,'#bdf7d1','center',750);}
 function headingArrow(x,y,r,angle,color='#ffffff'){ctx.save();const dx=Math.cos(angle),dy=Math.sin(angle);arrow(x+dx*(r+5),y+dy*(r+5),x+dx*(r+28),y+dy*(r+28),color,3);ctx.restore();}
+// Match the visual easing: one shared tick per crossed 30-degree sector, not one sound per fighter.
+function introAudio(before,after){const sector=t=>Math.floor(24*(1-Math.pow(1-clamp(t/.95,0,1),3)));if(before===0||sector(after)>sector(before)&&after<.95)actionSound('directionTick',1-.25*clamp(after/.95,0,1),.75);if(before<.95&&after>=.95)actionSound('directionLock');if(before<2.45&&after>=2.45)actionSound('fightStart');}
 function introHeading(b,t){const progress=clamp(t/.95,0,1);return b.openAngle+b.spin*TAU*2*(1-Math.pow(1-progress,3)-1);}
 function headingDegrees(a){return (Math.round(((a%TAU+TAU)%TAU)*180/Math.PI)%360)+'°';}
 function drawBall(b){if(b.hp<=0)return;const c=classes[b.key];if(settings.effects&&settings.showTrails&&b.trail.length>1){for(let i=0;i<b.trail.length;i+=2){ctx.globalAlpha=.06+i*.012;circle(b.trail[i][0],b.trail[i][1],b.r*(.6+i*.035),teamColors[b.team]);}ctx.globalAlpha=1;}weapon(b);circle(b.x,b.y,b.r+4,teamColors[b.team]);let g=ctx.createRadialGradient(b.x-10,b.y-13,2,b.x,b.y,b.r);g.addColorStop(0,b.flash>0?'#ffffff':c.color);g.addColorStop(.65,c.color);g.addColorStop(1,'#34445c');circle(b.x,b.y,b.r,g);if(c.dash){ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,TAU);ctx.clip();if(kaoFace.complete&&kaoFace.naturalWidth)ctx.drawImage(kaoFace,35,25,180,180,b.x-b.r,b.y-b.r,b.r*2,b.r*2);if(b.flash>0)circle(b.x,b.y,b.r,'#ffffff55');ctx.restore();ctx.strokeStyle='#ffd322';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();fillRect(b.x-17,b.y+b.r-15,34,18,5,'#101722e8');text(String(Math.ceil(b.hp)),b.x,b.y+b.r-6,13,'#fff','center',900);if(!b.preview){let charge=1-clamp(b.dashCool/c.bikeCooldown,0,1);fillRect(b.x-28,b.y+b.r+18,56,4,2,'#2d3540');if(charge>0)fillRect(b.x-28,b.y+b.r+18,56*charge,4,2,'#ffd322');}}else if(c.architect){ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,TAU);ctx.clip();if(klaFace.complete&&klaFace.naturalWidth)ctx.drawImage(klaFace,17,0,160,160,b.x-b.r,b.y-b.r,b.r*2,b.r*2);if(b.flash>0)circle(b.x,b.y,b.r,'#ffffff55');ctx.restore();ctx.strokeStyle=c.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();fillRect(b.x-17,b.y+b.r-15,34,18,5,'#101722e8');text(String(Math.ceil(b.hp)),b.x,b.y+b.r-6,13,'#fff','center',900);if(!b.preview){fillRect(b.x-28,b.y+b.r+18,56,4,2,'#2d3540');fillRect(b.x-28,b.y+b.r+18,56*(1-clamp(b.buildCool/5,0,1)),4,2,c.color);fillRect(b.x-28,b.y+b.r+25,56,4,2,'#2d3540');fillRect(b.x-28,b.y+b.r+25,56*(b.cast?1:1-clamp(b.ultCool/ULT.cooldown,0,1)),4,2,'#f7d48a');}}else if(c.angler){ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,TAU);ctx.clip();if(tesFace.complete&&tesFace.naturalWidth)ctx.drawImage(tesFace,b.x-b.r,b.y-b.r,b.r*2,b.r*2);if(b.flash>0)circle(b.x,b.y,b.r,'#ffffff55');ctx.restore();ctx.strokeStyle=c.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();fillRect(b.x-17,b.y+b.r-15,34,18,5,'#101722e8');text(String(Math.ceil(b.hp)),b.x,b.y+b.r-6,13,'#fff','center',900);if(!b.preview){fillRect(b.x-28,b.y+b.r+18,56,4,2,'#2d3540');fillRect(b.x-28,b.y+b.r+18,56*(1-clamp(b.sharkCool/c.sharkCooldown,0,1)),4,2,c.color);}}else if(c.frogger){ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,TAU);ctx.clip();if(peFace.complete&&peFace.naturalWidth)ctx.drawImage(peFace,b.x-b.r,b.y-b.r,b.r*2,b.r*2);if(b.flash>0)circle(b.x,b.y,b.r,'#ffffff55');ctx.restore();ctx.strokeStyle=c.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();fillRect(b.x-17,b.y+b.r-15,34,18,5,'#101722e8');text(String(Math.ceil(b.hp)),b.x,b.y+b.r-6,13,'#fff','center',900);if(!b.preview){fillRect(b.x-28,b.y+b.r+18,56,4,2,'#2d3540');fillRect(b.x-28,b.y+b.r+18,56*(1-clamp(b.cool/c.rate,0,1)),4,2,c.color);fillRect(b.x-28,b.y+b.r+25,56,4,2,'#2d3540');fillRect(b.x-28,b.y+b.r+25,56*(b.bankCast?1:1-clamp(b.bankCool/BANK.cooldown,0,1)),4,2,'#f6d98c');}}else if(c.love||c.school){ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,TAU);ctx.clip();if(c.school){if(ingFace.complete&&ingFace.naturalWidth)ctx.drawImage(ingFace,62,2,118,118,b.x-b.r,b.y-b.r,b.r*2,b.r*2);}else if(ayFace.complete&&ayFace.naturalWidth)ctx.drawImage(ayFace,b.x-b.r,b.y-b.r,b.r*2,b.r*2);if(b.flash>0)circle(b.x,b.y,b.r,'#ffffff55');ctx.restore();ctx.strokeStyle=c.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();fillRect(b.x-17,b.y+b.r-15,34,18,5,'#101722e8');text(String(Math.ceil(b.hp)),b.x,b.y+b.r-6,13,'#fff','center',900);if(!b.preview){fillRect(b.x-28,b.y+b.r+18,56,4,2,'#2d3540');fillRect(b.x-28,b.y+b.r+18,56*(c.school?1-clamp(b.assemblyCool/ASSEMBLY.cooldown,0,1):b.heartCast?1:1-clamp(b.heartCool/HEART.cooldown,0,1)),4,2,c.color);}}else{circle(b.x-9,b.y-11,5,'#ffffffaa');text(c.immortal?'∞':String(Math.ceil(b.hp)),b.x,b.y+2,21,'#101c30','center',950);}if(!b.preview)text(c.name,b.x,b.y-b.r-13,12,settings.theme==='light'?'#24364d':'#e7f3ff','center',850);if(!b.preview&&(state.phase==='ready'||(state.phase==='fight'&&state.elapsed<b.openHintUntil))){headingArrow(b.x,b.y,b.r,b.openAngle,settings.theme==='light'?'#24364d':'#ffffff');text('START '+headingDegrees(b.openAngle),b.x,b.y-b.r-28,11,settings.theme==='light'?'#24364d':'#ffffff','center',900);}if(!b.preview&&b.spinHintUntil>state.elapsed){text(b.spinHint>0?'↻':'↺',b.x+b.r+18,b.y-b.r-2,22,'#bdf7ff','center',900);}if(b.slow>0||b.loveStacks>0||b.burn>0||b.stun>0||b.clingImmune>0){ctx.strokeStyle=b.clingImmune>0?'#ffe88e':b.stun>0?'#f8f08c':b.loveStacks>0?'#ff9ed6':b.slow>0?'#c7f8ff':'#ffaf50';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r+8,0,TAU);ctx.stroke();}fillRect(b.x-28,b.y+b.r+9,56,6,3,'#101722');if(b.hp>0)fillRect(b.x-28,b.y+b.r+9,56*b.hp/b.max,6,3,teamColors[b.team]);}
@@ -425,8 +430,33 @@ function action(id,group,label,fn,disabled=()=>false){return{id,group,label,kind
 function status(id,group,label,read){return{id,group,label,kind:'status',read};}
 const busy=()=>false;
 const active=()=>['intro','fight'].includes(state.phase);
-function stopSkillAudio(){if(skillVoice){try{skillVoice.stop();}catch{}skillVoice=null;}}
-function playSkillAudio(){if(!audio||audio.state!=='running')return;if(!skillBuffer){actionSound('motor');return;}try{stopSkillAudio();const src=audio.createBufferSource(),g=audio.createGain();src.buffer=skillBuffer;g.gain.value=.75;src.connect(g);g.connect(gameMix);const offset=Math.min(settings.skillOffset,Math.max(0,skillBuffer.duration-.1));src.start(0,offset,Math.min(settings.skillLength,skillBuffer.duration-offset));skillVoice=src;src.onended=()=>{if(skillVoice===src)skillVoice=null;};}catch{}}
+// Each motorcycle owns its audio node. Removing a vehicle stops only its voice.
+function stopSkillAudio(bike){
+ if(bike===undefined){previewGeneration++;for(const key of [...bikeVoices.keys()])stopSkillAudio(key);return;}
+ const voice=bikeVoices.get(bike);if(!voice)return;bikeVoices.delete(bike);
+ try{voice.gain.gain.value=0;voice.source.stop();}catch{}
+ try{voice.source.disconnect();voice.gain.disconnect();}catch{}
+}
+function playSkillAudio(bike=previewVoice,elapsed=0){
+ if(!audio||audio.state!=='running'||(bike!==previewVoice&&!state.bikes.includes(bike)))return;
+ if(bike===previewVoice&&active())return;
+ stopSkillAudio(bike);
+ let source,gain;
+ try{
+  gain=audio.createGain();gain.gain.value=.75;
+  const offset=skillBuffer?Math.min(settings.skillOffset,Math.max(0,skillBuffer.duration-.1)):0;
+  const duration=skillBuffer?Math.min(settings.skillLength,skillBuffer.duration-offset):Math.min(settings.skillLength,.15);
+  if(elapsed>=duration)return;
+  if(skillBuffer){source=audio.createBufferSource();source.buffer=skillBuffer;}
+  else{source=audio.createOscillator();source.type='sawtooth';source.frequency.setValueAtTime(85,audio.currentTime);source.frequency.exponentialRampToValueAtTime(135,audio.currentTime+duration-elapsed);gain.gain.value=.04;}
+  source.connect(gain);gain.connect(gameMix);
+  const voice={source,gain};bikeVoices.set(bike,voice);
+  source.onended=()=>{if(bikeVoices.get(bike)===voice)bikeVoices.delete(bike);try{source.disconnect();gain.disconnect();}catch{}};
+  if(skillBuffer)source.start(0,offset+elapsed,duration-elapsed);
+  else{source.start();source.stop(audio.currentTime+duration-elapsed);}
+ }catch{if(bikeVoices.has(bike))stopSkillAudio(bike);else{try{source?.disconnect();gain?.disconnect();}catch{}}}
+}
+function resumeBikeAudio(){if(state.phase==='fight'&&!state.paused&&!state.frozen)for(const p of state.bikes)if(!bikeVoices.has(p))playSkillAudio(p,Math.max(0,1.3-p.life));}
 const unlockAudioButton=document.getElementById('unlock-audio');
 const livePlayer=document.getElementById('live-audio');
 let gameMix=null, directOutput=null, livePlaying=false;
@@ -454,7 +484,7 @@ function enableLiveAudio(){
 }
 let synthesizeAction=null;
 function actionSound(name,pitch=1,level=1){
-  synthesizeAction?.(name,pitch,level*(skillVoice ? .55 : 1));
+  synthesizeAction?.(name,pitch,level*(bikeVoices.size ? .55 : 1));
 }
 function prepareAudio(){
   try{
@@ -526,7 +556,7 @@ const controls=[
  select('theme','Video','รูปแบบสนาม',[opt('neon','Neon dark'),opt('minimal','Minimal dark'),opt('light','Ice light')],null,busy),
  number('skillOffset','Audio','เสียง R15 · เริ่มที่วินาที',0,.9,.1,null,busy),
  number('skillLength','Audio','เสียง R15 · ระยะเล่น (วินาที)',.1,1,.1,null,busy),
- action('previewSkill','Audio','ฟังเสียง R15',()=>{prepareAudio();if(audio)Promise.all([audio.resume(),skillDecode]).then(playSkillAudio).catch(updateAudioPrompt);}),
+ action('previewSkill','Audio','ฟังเสียง R15',()=>{prepareAudio();const ticket=++previewGeneration;if(audio)Promise.all([audio.resume(),skillDecode]).then(()=>{if(ticket===previewGeneration&&!active())playSkillAudio();}).catch(updateAudioPrompt);},active),
  status('canvasSize','Video','ขนาด Canvas จริง',()=>canvas.width+' × '+canvas.height),
  status('audioStatus','Audio','สถานะเสียง',()=>audio?.state==='running'?(skillBuffer?'ON · R15 ready':'ON · loading R15'):'แตะพื้นที่เกมเพื่อปลดล็อกเสียง')
 ];
@@ -537,7 +567,7 @@ function setHostedUI(enabled){if(typeof enabled!=='boolean')return;hosted=enable
 // Studio's documented v3 recording contract: reset+freeze, then synchronous launch.
 // No canvas replacement, no timeout or manual start of the host encoder.
 function prepareRestart(){reset();state.phase=settings.intro?'intro':'fight';state.frozen=true;state.paused=false;state.introT=0;draw();syncUI();}
-function launch(){if(state.phase==='ready')start();else if(state.phase==='end'){/* Current-scene capture of final results remains final. */}else {state.paused=false;state.frozen=false;}draw();syncUI();}
+function launch(){if(state.phase==='ready')start();else if(state.phase==='end'){/* Current-scene capture of final results remains final. */}else {const wasPaused=state.paused||state.frozen;state.paused=false;state.frozen=false;if(wasPaused)resumeBikeAudio();}draw();syncUI();}
 // SDK has no documented cancel/end callback; a canceled prepare must remain recoverable.
 // Host itself locks its controls during capture; local controls must not be permanently locked.
 // In hosted mode the host owns the command lock, so do not retain a private lock.
