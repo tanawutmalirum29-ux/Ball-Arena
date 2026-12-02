@@ -427,7 +427,36 @@ const busy=()=>false;
 const active=()=>['intro','fight'].includes(state.phase);
 function stopSkillAudio(){if(skillVoice){try{skillVoice.stop();}catch{}skillVoice=null;}}
 function playSkillAudio(){if(!audio||audio.state!=='running')return;if(!skillBuffer){beep(135,.14,.05);return;}try{stopSkillAudio();const src=audio.createBufferSource(),g=audio.createGain();src.buffer=skillBuffer;g.gain.value=.75;src.connect(g);g.connect(audio.destination);g.connect(audioOut);const offset=Math.min(settings.skillOffset,Math.max(0,skillBuffer.duration-.1));src.start(0,offset,Math.min(settings.skillLength,skillBuffer.duration-offset));skillVoice=src;src.onended=()=>{if(skillVoice===src)skillVoice=null;};}catch{}}
-function audioInit(){try{if(!audio){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();audioOut=audio.createMediaStreamDestination();}if(!skillDecode){skillDecode=fetch(skillAudioElement.src).then(r=>{if(!r.ok)throw Error('R15 audio load failed: '+r.status);return r.arrayBuffer();}).then(bytes=>audio.decodeAudioData(bytes)).then(b=>{skillBuffer=b;}).catch(e=>{console.warn('R15 audio unavailable',e);skillDecode=null;});}audio.resume().catch(()=>{});if(window.SimVerse?.setAudioStream&&!busy())try{window.SimVerse.setAudioStream(audioOut.stream);}catch{} }catch{}}
+const unlockAudioButton=document.getElementById('unlock-audio');
+function updateAudioPrompt(){
+  unlockAudioButton.hidden=!hosted||!audio||audio.state==='running'||audio.state==='closed';
+}
+function prepareAudio(){
+  try{
+    if(!audio){
+      const AudioContextType=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextType)return;
+      audio=new AudioContextType();
+      audioOut=audio.createMediaStreamDestination();
+      audio.addEventListener('statechange',updateAudioPrompt);
+    }
+    if(!skillDecode){
+      skillDecode=fetch(skillAudioElement.src)
+        .then(response=>{
+          if(!response.ok)throw Error('R15 audio load failed: '+response.status);
+          return response.arrayBuffer();
+        })
+        .then(bytes=>audio.decodeAudioData(bytes))
+        .then(buffer=>{skillBuffer=buffer;})
+        .catch(error=>{console.warn('R15 audio unavailable',error);skillDecode=null;});
+    }
+  }catch(error){console.warn('Game audio unavailable',error);}
+}
+function audioInit(){
+  prepareAudio();
+  if(audio&&audio.state!=='running')audio.resume().catch(updateAudioPrompt);
+}
+unlockAudioButton.addEventListener('click',audioInit);
 function beep(freq,duration,volume){if(!audio||audio.state!=='running')return;try{let o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(freq*.65,now+duration);g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(audio.destination);g.connect(audioOut);o.start(now);o.stop(now+duration);}catch{}}
 function randomize(){let v=new Uint32Array(1);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(v);else v[0]=Math.floor(Math.random()*4294967296);settings.seed=v[0];const pool=keys.filter(k=>!classes[k].immortal);let x=v[0];function pick(list){x=(Math.imul(x,1664525)+1013904223)>>>0;return list[Math.floor(x/4294967296*list.length)];}settings.a1=pick(pool);settings.b1=pick(pool.filter(k=>k!==settings.a1));settings.a2=pick(pool);settings.b2=pick(pool);reset();}
 function setResolution(){dims();reset();}
@@ -468,14 +497,14 @@ const controls=[
  select('theme','Video','รูปแบบสนาม',[opt('neon','Neon dark'),opt('minimal','Minimal dark'),opt('light','Ice light')],null,busy),
  number('skillOffset','Audio','เสียง R15 · เริ่มที่วินาที',0,.9,.1,null,busy),
  number('skillLength','Audio','เสียง R15 · ระยะเล่น (วินาที)',.1,1,.1,null,busy),
- action('previewSkill','Audio','ฟังเสียง R15',()=>{audioInit();if(skillDecode)skillDecode.then(playSkillAudio);else playSkillAudio();}),
+ action('previewSkill','Audio','ฟังเสียง R15',()=>{prepareAudio();if(audio)Promise.all([audio.resume(),skillDecode]).then(playSkillAudio).catch(updateAudioPrompt);}),
  status('canvasSize','Video','ขนาด Canvas จริง',()=>canvas.width+' × '+canvas.height),
  status('audioStatus','Audio','สถานะเสียง',()=>audio?.state==='running'?(skillBuffer?'ON · R15 ready':'ON · loading R15'):'แตะพื้นที่เกมเพื่อปลดล็อกเสียง')
 ];
 const groups={'Battle':'ควบคุมการต่อสู้','Match':'ตั้งค่าการแข่งขัน','Team Cyan':'ทีมฟ้า','Team Coral':'ทีมแดง','Video':'ภาพและวิดีโอ','Audio':'เสียง'};
 function buildUI(){const root=document.getElementById('controls');for(const group of Object.keys(groups)){let fs=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=groups[group];fs.className=group==='Team Cyan'?'blue':group==='Team Coral'?'red':'';fs.append(legend);for(const c of controls.filter(x=>x.group===group)){let el;if(c.kind==='action'){el=document.createElement('button');el.type='button';el.textContent=c.label;el.dataset.id=c.id;el.onclick=()=>{audioInit();c.apply();};fs.append(el);}else if(c.kind==='status'){el=document.createElement('div');el.className='status';fs.append(el);}else{let label=document.createElement('label');label.className='control'+(c.kind==='boolean'?' toggle':'');let span=document.createElement('span');span.textContent=c.label;label.append(span);if(c.kind==='select'){el=document.createElement('select');for(const o of c.options){let option=document.createElement('option');option.value=o.value;option.textContent=o.label;el.append(option);}}else{el=document.createElement('input');el.type=c.kind==='boolean'?'checkbox':'number';if(c.kind==='number'){el.min=c.min;el.max=c.max;el.step=c.step;el.inputMode='decimal';}}el.id='ctrl-'+c.id;el.onchange=()=>{let val=c.kind==='boolean'?el.checked:c.kind==='number'?el.valueAsNumber:el.value;c.apply(val);syncUI(true);};label.append(el);fs.append(label);}uiEls.set(c.id,el);}root.append(fs);}}
 function syncUI(force=false){for(const c of controls){let el=uiEls.get(c.id);if(!el)continue;if(c.kind==='status'){el.textContent=c.label+': '+c.read();continue;}el.disabled=typeof c.disabled==='function'?c.disabled():!!c.disabled;if(c.kind==='action')continue;let v=c.read();if(c.kind==='boolean')el.checked=v;else if(force||document.activeElement!==el)el.value=String(v);}}
-function setHostedUI(enabled){if(typeof enabled!=='boolean')return;hosted=enabled;document.body.classList.toggle('studio-hosted',hosted);syncUI(true);}
+function setHostedUI(enabled){if(typeof enabled!=='boolean')return;hosted=enabled;document.body.classList.toggle('studio-hosted',hosted);updateAudioPrompt();syncUI(true);}
 // Studio's documented v3 recording contract: reset+freeze, then synchronous launch.
 // No canvas replacement, no timeout or manual start of the host encoder.
 function prepareRestart(){reset();state.phase=settings.intro?'intro':'fight';state.frozen=true;state.paused=false;state.introT=0;draw();syncUI();}
@@ -486,6 +515,12 @@ function launch(){if(state.phase==='ready')start();else if(state.phase==='end'){
 function prepareForHost(){prepareRestart();}
 canvas.addEventListener('pointerdown',audioInit);document.addEventListener('keydown',e=>{if(hosted||e.repeat||['INPUT','SELECT','BUTTON','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.code==='Space'){e.preventDefault();audioInit();if(active())pause();else start();}else if(e.code==='KeyR')reset();});
 dims();buildUI();reset();syncUI(true);
-if(window.SimVerse&&typeof window.SimVerse.register==='function'){try{window.SimVerse.register({canvas,scene:{controls,setHostedUI},recording:{prepareRestart:prepareForHost,launch}});}catch(e){console.warn('SimVerse registration failed; standalone controls retained.',e);setHostedUI(false);}}
+if(window.SimVerse&&typeof window.SimVerse.register==='function'){
+  prepareAudio();
+  try{
+    window.SimVerse.register({canvas,audioContext:audio,audioStream:audioOut?.stream,
+      scene:{controls,setHostedUI},recording:{prepareRestart:prepareForHost,launch}});
+  }catch(e){console.warn('SimVerse registration failed; standalone controls retained.',e);setHostedUI(false);}
+}
 requestAnimationFrame(frame);
 })();
