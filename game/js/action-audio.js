@@ -24,11 +24,10 @@ const arenaSoundLayers = {
   motor: [['sawtooth',85,135,.15,.04]]
 };
 
-function createArenaSounds(context, capture) {
+function createArenaSounds(context, output) {
   const mix = context.createGain();
   mix.gain.value = .78;
-  mix.connect(context.destination);
-  mix.connect(capture);
+  mix.connect(output);
   const noise = context.createBuffer(1, Math.ceil(context.sampleRate * .35), context.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
