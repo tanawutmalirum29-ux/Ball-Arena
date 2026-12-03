@@ -1,0 +1,647 @@
+{
+  "version": "2.3.1",
+  "baseline": "8b8148a02bc18aa3ccefa2b83d09a7c69d47db3c",
+  "scope": "Mock DOM/Canvas text draw calls, control data and actual 120Hz simulation; not deployed browser",
+  "qa": {
+    "hud": {
+      "frames": 96,
+      "checks": [
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1920",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x1280",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1920x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1280x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "1080x1080",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "1v1",
+          "hosted": true,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": false,
+          "phase": "end"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "ready"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "intro"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "fight"
+        },
+        {
+          "resolution": "720x720",
+          "mode": "2v2",
+          "hosted": true,
+          "phase": "end"
+        }
+      ],
+      "diagnosticsInControls": true
+    },
+    "core": {
+      "profileSwitch": true,
+      "wallBodies": true,
+      "wallProjectiles": true,
+      "ultimateImmutable": true,
+      "lunge": true,
+      "cling": true,
+      "reel": true,
+      "loveFields": [
+        4,
+        5
+      ]
+    },
+    "quiz": {
+      "roster": true,
+      "profile": true,
+      "impact": true,
+      "dodge": true,
+      "noFriendlyFire": true,
+      "singleHit": true,
+      "koCancel": true,
+      "threeSheets": true,
+      "resetLaunch": true
+    },
+    "mint": {
+      "roster": true,
+      "hitOnce": true,
+      "dodge": true,
+      "combo": true,
+      "stun": true,
+      "enemyWall": true,
+      "allyWall": true,
+      "KO": true,
+      "reset": true
+    },
+    "balance19": {
+      "castGuard": true,
+      "castDirectUnchanged": true,
+      "rangeBands": true,
+      "ordinaryBite": true,
+      "counterBite": true,
+      "thirdPartyGuard": true,
+      "guardEnds": true,
+      "modeIsolation": true
+    },
+    "music": {
+      "roster": true,
+      "melee": true,
+      "notePair": true,
+      "threeWaves": true,
+      "dodge": true,
+      "allyImmune": true,
+      "interrupt": true,
+      "ko": true,
+      "resetLaunch": true,
+      "modeProfile": true
+    }
+  },
+  "identicalPairs": 24
+}

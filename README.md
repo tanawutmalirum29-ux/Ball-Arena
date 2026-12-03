@@ -1,4 +1,4 @@
-# Ball Arena — v2.3.0
+# Ball Arena — v2.3.1
 
 เกม Auto Battle 1v1 / 2v2 สำหรับ SimVerse Studio v0.18 ขึ้นไป
 
@@ -108,3 +108,7 @@ QA: ทดสอบ source จริง 120Hz ผ่าน DOM/Canvas จำล�
 ## v2.2.21 — SIRAT ranat Do–Mi
 
 เปลี่ยนเฉพาะเสียงโจมตีปกติของ SIRAT เป็นไม้ระนาดเอกสังเคราะห์แบบ modal wooden-bar: โน้ต ด (C5 523.251 Hz) แล้ว ม (E5 659.255 Hz) โดยใช้ระดับเสียงอ้างอิงสากล ไม่ใช่เสียงบันทึกเครื่องดนตรีจริง. สร้าง PCM สองโน้ตแยกกันตาม sample rate ของ AudioContext, ใช้เสียงกระทบไม้สั้นและ partial ที่ลดเร็ว, ผ่าน audio mix/recording เดิม. ตีหนึ่งครั้งต่อโน้ตตามจังหวะเกม 0.150s; ไม่ซ้อนเสียง impact ปกติบนการตีไม้/โน้ต (คง KO/guard). ไม่เปลี่ยนดาเมจ คูลดาวน์ ฟิสิกส์ รูป หรือสกิลพิเศษ. QA: PCM 44.1/48 kHz ตรวจ pitch, peak, decay, playback routing ผ่าน Web Audio mock; ลำดับ ด–ม–ด–ม; regression เดิม และจำลองก่อน/หลัง 24 คู่ (48 เกม) ผลเหมือนกัน. ยังไม่ได้ฟังบน SimVerse ที่ deploy จริง.
+
+## v2.3.1 — Clean viewer HUD
+
+แยกข้อมูลเทคนิคออกจาก Canvas: ลบ Seed, MATCH FEED, จำนวน hits, DMG/TAKEN ระหว่างสู้ และป้าย OVERTIME PRESSURE ในทุกขนาดภาพ; คงรูป/ชื่อ/HP/เวลา/ลูกศร/แถบคูลดาวน์/ตัวเลขดาเมจตามตัวเลือกเดิม และผลการแข่งขันพร้อมดาเมจรวมและเวลา. ย้ายยอดดาเมจ, จำนวน hit, event feed และ pressure status ไปที่ Battle controls; Seed ยังคงอยู่ใน Match controls. ลดความสูง HUD ปกติ แต่คงตำแหน่งและขนาดสนามจริง, ค่าพลัง, เสียง, SDK และการสุ่ม Seed เดิม. QA: mock Canvas 6 resolution x 2 mode x 2 hosted states x 4 phase = 96 frames; ตรวจข้อความและ control statuses, regression สกิลเดิม, ฟิสิกส์เทียบก่อน/หลัง 24 คู่ (48 เกม) ผลตรงกัน. ไม่ได้ตรวจ SimVerse deployed จริง.

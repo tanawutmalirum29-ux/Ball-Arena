@@ -679,7 +679,7 @@ function hpLabel(b){return classes[b.key].immortal?'∞':Math.ceil(b.hp)+' / '+b
 function teamHUD(team,x,y,w,compact=false){
  const balls=state.balls.filter(b=>b.team===team),color=teamColors[team],light=settings.theme==='light';
  const ink=light?'#203640':'#edf5ed',muted=light?'#526b75':'#a6bbc2';
- const tight=compact&&balls.length===2,rowH=compact?(tight?19:32):61;
+ const tight=compact&&balls.length===2,rowH=compact?(tight?19:32):46;
  const accent=light?(team===0?'#126d77':'#a84442'):color;
  fillRect(x,y-3,14,4,1,accent);
  text(team===0?'TEAM CYAN':'TEAM CORAL',x+20,y,compact?10:14,accent,'left',850);
@@ -689,32 +689,15 @@ function teamHUD(team,x,y,w,compact=false){
    fillRect(x,yy+3,2,rowH-6,1,accent);
    const px=x+pr+(compact?7:10),py=yy+rowH/2-(compact?1:2),left=px+pr+(compact?6:10);
    circle(px,py,pr+1,accent);drawPortrait(b.key,px,py,pr);
-   const baseline=compact?yy+rowH/2-1:yy+17;
+   const baseline=compact?yy+rowH/2-1:yy+19;
    text(classes[b.key].name,left,baseline,compact?(tight?11:14):17,ink,'left',850);
    text(hpLabel(b),x+w-8,baseline,compact?(tight?10:12):14,ink,'right',650);
-   if(!compact)text((classes[b.key].immortal?'TAKEN  ':'DMG  ')+Math.round(classes[b.key].immortal?b.taken:b.damage),left,yy+36,12,muted,'left',650);
-   const bx=compact?left:x+10,by=yy+rowH-(compact?4:7),bw=x+w-8-bx;
+   const bx=left,by=yy+rowH-(compact?4:8),bw=x+w-8-bx;
    fillRect(bx,by,bw,compact?2:3,1,light?'#ccdcd8':'#415357');
    if(b.hp>0)fillRect(bx,by,bw*b.hp/b.max,compact?2:3,1,color);
  });
 }
 
-function portraitStats(a,light){
- const y=a.y+a.h+44,ink=light?'#243943':'#edf3e9',muted=light?'#536e77':'#a3b7bc';
- const columns=[[a.x,'MATCH TIME',state.elapsed.toFixed(1)+'s'],[a.x+204,'HITS',String(state.hits)],
-   [a.x+393,'SEED',String(state.matchSeed)]];
- line(a.x,y-16,a.x+a.w,y-16,light?'#adbfbe':'#405057',1);
- for(const [x,label,value] of columns){
-   text(label,x,y+11,13,muted,'left',750);text(value,x,y+46,label==='SEED'?25:32,ink,'left',850);
- }
- if(!state.events.length)return;
- text('MATCH FEED',a.x,y+105,13,muted,'left',750);
- state.events.forEach((event,i)=>{
-   const yy=y+143+i*37;line(a.x,yy-20,a.x+a.w,yy-20,light?'#b5c9c7':'#33454b',1);
-   fillRect(a.x,yy-5,5,10,1,teamColors[event.team]);
-   text(event.text,a.x+17,yy,16,ink,'left',750);text(event.time.toFixed(1)+'s',a.x+a.w,yy,14,muted,'right',650);
- });
-}
 function drawMusicWave(p){
  const fade=1-clamp((p.age-MUSIC.travel)/MUSIC.fade,0,1),r=p.radius;
  const color=p.beat===2?'#ffd18c':'#9acffe';
@@ -802,7 +785,7 @@ function drawHook(p){
  }
  ctx.restore();
 }
- function phaseLabel(){return state.phase==='ready'?'READY':state.phase==='intro'?'GET READY':state.phase==='end'?'FINAL':state.paused?'PAUSED':settings.pressure&&!practiceMode()&&state.elapsed>settings.timeLimit*.6?'OVERTIME PRESSURE':'LIVE';}
+ function phaseLabel(){return state.phase==='ready'?'READY':state.phase==='intro'?'GET READY':state.phase==='end'?'FINAL':state.paused?'PAUSED':'LIVE';}
 function drawLoveFlight(p){const f=clamp((state.elapsed-p.launched)/LOVE.flight,0,1),x=p.sx+(p.x-p.sx)*f,y=p.sy+(p.y-p.sy)*f,h=Math.sin(f*Math.PI)*52;
  ctx.save();ctx.globalAlpha=.24;ctx.beginPath();ctx.ellipse(x,y,19,8,0,0,TAU);ctx.fillStyle='#090b16';ctx.fill();ctx.globalAlpha=1;
  const w=52+16*Math.sin(f*Math.PI),hh=w*120/266;ctx.translate(x,y-h);ctx.rotate(Math.sin(f*Math.PI)*.20);if(loveSign.complete&&loveSign.naturalWidth)ctx.drawImage(loveSign,-w/2,-hh/2,w,hh);else{fillRect(-w/2,-hh/2,w,hh,5,'#ff84c7');text('รักเทส',0,0,11,'#fff');}ctx.restore();}
@@ -831,7 +814,7 @@ function drawShot(p){
  ctx.restore();
 }
 function draw(){if(!state)return;ctx.setTransform(scale,0,0,scale,0,0);const a=arena,light=settings.theme==='light',ink=light?'#24364d':'#e8f4ff',muted=light?'#536d86':'#93acc5';art.backdrop(W,H,settings.theme);let timer=Math.max(0,Math.ceil(settings.timeLimit-state.elapsed));
-if(landscape()){art.title(W/2,21,170,light);text(settings.mode+'  ·  '+phaseLabel(),W/2,44,14,muted);teamHUD(0,20,24,a.x-40);teamHUD(1,a.x+a.w+20,24,a.x-40);text(practiceMode()?state.elapsed.toFixed(1)+'s':timer+'s',a.x/2,215,34,ink);text(state.hits+' HITS',W-a.x/2,215,22,ink);}
+if(landscape()){art.title(W/2,21,170,light);text(settings.mode+'  ·  '+phaseLabel(),W/2,44,14,muted);teamHUD(0,20,24,a.x-40);teamHUD(1,a.x+a.w+20,24,a.x-40);text(practiceMode()?state.elapsed.toFixed(1)+'s':timer+'s',a.x/2,215,34,ink);}
 else if(square()){
  art.title(a.x+62,17,124,light);
  text(settings.mode+'   /   '+phaseLabel(),a.x+a.w/2,17,12,muted);
@@ -840,7 +823,7 @@ else if(square()){
 }else{
  art.title(W/2,43,282,light);
  text(settings.mode+'   /   '+phaseLabel()+'   /   '+(practiceMode()?state.elapsed.toFixed(1)+'s':timer+'s'),W/2,83,18,muted);
- teamHUD(0,60,112,294);teamHUD(1,366,112,294);portraitStats(a,light);
+ teamHUD(0,60,112,294);teamHUD(1,366,112,294);
 }
 // Square field has physically identical x/y extent in every output preset.
 art.paintCourt(a,settings.theme,settings.arenaStyle==='checker',landscape(),scale);
@@ -873,7 +856,7 @@ function winnerLights(a,color){
  ctx.restore();
 }
 function drawIntro(){let t=state.introT,a=arena,cx=a.x+a.w/2,cy=a.y+a.h/2;let fade=t<2.45?1:clamp((3.15-t)/.7,0,1);ctx.save();ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();ctx.globalAlpha=fade;art.matchOverlay(a,'#c5ef83');let ease=1-Math.pow(1-clamp(t/.55,0,1),3),out=clamp((t-2.45)/.7,0,1)*180;let teams=[0,1].map(team=>state.balls.filter(b=>b.team===team));text('MATCH UP  /  '+settings.mode,cx,cy-270,18,'#a4b6cf');for(let team=0;team<2;team++){let sign=team===0?-1:1,yy=cy+sign*(125+(1-ease)*28+out);for(let i=0;i<teams[team].length;i++){let b=teams[team][i],x=cx+(i-(teams[team].length-1)/2)*235;ctx.save();ctx.translate(x,yy-20);ctx.scale(1.4,1.4);drawBall({...b,x:0,y:0,trail:[],preview:true,angle:team===0?-.65:2.5});ctx.restore();text(classes[b.key].name,x,yy+65,26,teamColors[team],'center',900);const chosen=introHeading(b,t);headingArrow(x,yy-20,b.r*1.4,chosen);}}duelDial(cx,cy,t);text('VS',cx,cy,48,'#f4f7e9','center',950);text(t>2.45?'FIGHT!':String(Math.max(1,Math.ceil(2.45-t))),cx,cy+249,30,'#ffffff');ctx.restore();}
-function drawEnd(){let a=arena,cx=a.x+a.w/2,cy=a.y+a.h/2,winning=state.winner;ctx.save();ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();let col=winning===null?'#dce9f8':teamColors[winning];art.matchOverlay(a,col);winnerLights(a,col);text('MATCH RESULT',cx,cy-238,17,'#aac1d7');let survivors=state.balls.filter(b=>b.team===winning&&b.hp>0);for(let i=0;i<survivors.length;i++){let x=cx+(i-(survivors.length-1)/2)*145,b=survivors[i];ctx.save();ctx.translate(x,cy-153);ctx.scale(1.15,1.15);drawBall({...b,x:0,y:0,trail:[],preview:true,angle:-.5});ctx.restore();}text(winning===null?'DRAW':winning===0?'CYAN WINS':'CORAL WINS',cx,cy-65,44,col,'center',900);text(state.reason,cx,cy-23,15,'#d7e3f0');for(let i=0;i<2;i++){let bs=state.balls.filter(b=>b.team===i),hp=bs.reduce((s,b)=>s+b.hp,0),dmg=bs.reduce((s,b)=>s+b.damage,0),max=bs.reduce((s,b)=>s+b.max,0),y=cy+15+i*74;fillRect(cx-245,y,490,59,10,'#152439');bs.forEach((b,j)=>{const px=cx-220+j*36;circle(px,y+29,15,classes[b.key].color);drawPortrait(b.key,px,y+29,15);});const left=cx-198+(bs.length-1)*36;text(bs.map(b=>classes[b.key].name).join(' + '),left,y+16,16,teamColors[i],'left');text('HP '+(bs.some(b=>classes[b.key].immortal)?'∞':Math.ceil(hp)+' / '+max)+'   ·   DMG '+Math.round(dmg),left,y+40,15,'#d5e7f6','left');}text(`${state.elapsed.toFixed(1)} seconds   /   ${state.hits} hits`,cx,cy+215,16,'#a9bfd5');ctx.restore();}
+function drawEnd(){let a=arena,cx=a.x+a.w/2,cy=a.y+a.h/2,winning=state.winner;ctx.save();ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();let col=winning===null?'#dce9f8':teamColors[winning];art.matchOverlay(a,col);winnerLights(a,col);text('MATCH RESULT',cx,cy-238,17,'#aac1d7');let survivors=state.balls.filter(b=>b.team===winning&&b.hp>0);for(let i=0;i<survivors.length;i++){let x=cx+(i-(survivors.length-1)/2)*145,b=survivors[i];ctx.save();ctx.translate(x,cy-153);ctx.scale(1.15,1.15);drawBall({...b,x:0,y:0,trail:[],preview:true,angle:-.5});ctx.restore();}text(winning===null?'DRAW':winning===0?'CYAN WINS':'CORAL WINS',cx,cy-65,44,col,'center',900);text(state.reason,cx,cy-23,15,'#d7e3f0');for(let i=0;i<2;i++){let bs=state.balls.filter(b=>b.team===i),hp=bs.reduce((s,b)=>s+b.hp,0),dmg=bs.reduce((s,b)=>s+b.damage,0),max=bs.reduce((s,b)=>s+b.max,0),y=cy+15+i*74;fillRect(cx-245,y,490,59,10,'#152439');bs.forEach((b,j)=>{const px=cx-220+j*36;circle(px,y+29,15,classes[b.key].color);drawPortrait(b.key,px,y+29,15);});const left=cx-198+(bs.length-1)*36;text(bs.map(b=>classes[b.key].name).join(' + '),left,y+16,16,teamColors[i],'left');text('HP '+(bs.some(b=>classes[b.key].immortal)?'∞':Math.ceil(hp)+' / '+max)+'   ·   DMG '+Math.round(dmg),left,y+40,15,'#d5e7f6','left');}text(`${state.elapsed.toFixed(1)} seconds`,cx,cy+215,16,'#a9bfd5');ctx.restore();}
 function frame(t){if(!last)last=t;let dt=Math.min(.075,Math.max(0,(t-last)/1000));last=t;clock+=dt;acc+=dt*(state.phase==='intro'?1:settings.speed);let n=0;while(acc>=1/120&&n++<48){acc-=1/120;step(1/120);}draw();if(t-lastUI>200){lastUI=t;syncUI();}requestAnimationFrame(frame);}
 // All controls share exactly the same read/apply callbacks in standalone and Studio.
 const locked=()=>!['ready','end'].includes(state.phase);
@@ -1010,6 +993,10 @@ const controls=[
  status('nuengSkill','Battle','ครูหนึ่ง · ควิซ',()=>{const teachers=state.balls.filter(b=>b.key==='nueng');return teachers.length?teachers.map(b=>b.hp<=0?'KO':b.quizCast?'QUIZ':b.quizCool<=1e-8?'READY':b.quizCool.toFixed(1)+'s').join(' / '):'ไม่ได้เลือก';}),
  status('ingSkill','Battle','ผอ. อิงฟ้า · Assembly Call',()=>{const bs=state.balls.filter(b=>b.key==='ing');return bs.length?bs.map(b=>b.hp<=0?'KO':state.assembly.some(p=>p.owner===b.id&&!p.fired)?'ASSEMBLY!':'CALL '+b.assemblyCool.toFixed(1)+'s').join(' / '):'ไม่ได้เลือก';}),
  status('hpStatus','Battle','HP รวม',()=>[0,1].map(t=>state.balls.filter(b=>b.team===t).some(b=>classes[b.key].immortal)?'∞':Math.ceil(state.balls.filter(b=>b.team===t).reduce((s,b)=>s+b.hp,0))).join(' vs ')),
+ status('hitCount','Battle','จำนวนการโจมตีโดน',()=>String(state.hits)),
+ status('damageStatus','Battle','ดาเมจสะสม',()=>state.balls.map(b=>classes[b.key].name+' '+Math.round(classes[b.key].immortal?b.taken:b.damage)).join(' · ')),
+ status('matchFeed','Battle','เหตุการณ์ล่าสุด',()=>state.events.length?state.events.map(e=>e.time.toFixed(1)+'s '+e.text).join(' / '):'ยังไม่มี'),
+ status('pressureStatus','Battle','แรงกดดันช่วงท้าย',()=>settings.pressure&&!practiceMode()&&state.elapsed>settings.timeLimit*.6?'ทำงาน':'ไม่ทำงาน'),
  select('resolution','Video','Canvas resolution',[opt('1080x1920','9:16 · 1080 × 1920'),opt('1920x1080','16:9 · 1920 × 1080'),opt('720x1280','9:16 · 720 × 1280'),opt('1280x720','16:9 · 1280 × 720'),opt('1080x1080','1:1 · 1080 × 1080'),opt('720x720','1:1 · 720 × 720')],setResolution,locked),
  bool('practice','Match','โหมดทดสอบอมตะ (ไม่จำกัดเวลา)',reset,locked),
  number('assist','Match','แรงเข้าหาคู่ต่อสู้',0,1,.05,reset,locked),

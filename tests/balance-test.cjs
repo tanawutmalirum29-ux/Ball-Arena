@@ -3,10 +3,11 @@ const fs=require('node:fs'),path=require('node:path');
 const config=['presentation.js','balance.js'].map(file=>fs.readFileSync(path.join(__dirname,'../game/js',file),'utf8')).join('\n');
 const game=fs.readFileSync(path.join(__dirname,'../game/js/game.js'),'utf8');
 
-const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}});
+const drawnText=[];
+const ctx=new Proxy({fillText(v){drawnText.push(String(v));},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}});
 function setup(code,config=''){
  const end="requestAnimationFrame(frame);\n})();";
- const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get MUSIC(){return MUSIC},updateMusic,musicStrike,drawIntro,drawEnd,drawPortrait,dims,paintRosterPreview,get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
+ const ex=code.replace(end,"returnTest({get state(){return state},setHostedUI,settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get MUSIC(){return MUSIC},updateMusic,musicStrike,drawIntro,drawEnd,drawPortrait,dims,paintRosterPreview,get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
  if(ex===code)throw Error("Instrumentation anchor");
  const els=new Map();function el(){return {setAttribute(){},getAttribute(){return null},style:{},dataset:{},classList:{toggle(){}},append(){},addEventListener(){},getContext(){return ctx},complete:true,naturalWidth:200,naturalHeight:200,width:1080,height:1920,src:"data:audio/wav;base64,AA",play(){return Promise.resolve()}}}
  const doc={body:el(),getElementById(id){if(!els.has(id))els.set(id,el());return els.get(id)},createElement:el,addEventListener(){},activeElement:null};
@@ -106,4 +107,36 @@ function musicChecks(t,assert){
  t.prepareRestart();assert(t.state.frozen&&!t.state.musicWaves.length,"host reset");t.launch();assert(!t.state.frozen,"host launch");
  t.settings.mode="1v1";t.reset();assert(t.MUSIC.damage===6.5&&t.MUSIC.cooldown===7,"solo profile");t.settings.mode="2v2";t.reset();assert(t.MUSIC.damage===6&&t.MUSIC.cooldown===7.3,"team profile");return {roster:true,melee:true,notePair:true,threeWaves:true,dodge:true,allyImmune:true,interrupt:true,ko:true,resetLaunch:true,modeProfile:true};
 }
-const qa=checks(setup(game,config)),newQa=newChecks(setup(game,config),assert),mint=mintChecks(setup(game,config),assert),balance19=balance19Checks(setup(game,config),assert),music=musicChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,balance19,music,solo:run(setup(game,config),20,65000),team:run(setup(game,config),1,66000,true)},null,2));
+function viewerHudChecks(t,assert){
+ const checks=[];
+ for(const resolution of ["1080x1920","720x1280","1920x1080","1280x720","1080x1080","720x720"])
+ for(const mode of ["1v1","2v2"]){
+  Object.assign(t.settings,{resolution,mode,a1:"sirat",a2:"kao",b1:"nueng",b2:"mint",seed:987654321,autoSeed:false,intro:true,practice:false});
+  t.dims();t.reset();
+  for(const hosted of [false,true]){
+   t.setHostedUI(hosted);
+   for(const phase of ["ready","intro","fight","end"]){
+    t.state.phase=phase;t.state.elapsed=phase==="ready"||phase==="intro"?0:42;t.state.introT=1.2;t.state.winner=0;t.state.reason="KNOCKOUT";t.state.hits=12345;
+    t.state.events=[{text:"DEBUG_EVENT_MARKER",team:0,time:12.3}];
+    t.state.balls[0].damage=87;
+    drawnText.length=0;t.draw();
+    const out=drawnText.join(" | ");
+    assert(!/SEED|987654321|MATCH FEED|DEBUG_EVENT_MARKER|12345|\\bHITS?\\b|OVERTIME PRESSURE/i.test(out),"technical text in "+resolution+" "+mode+" "+phase);
+    assert(drawnText.includes("SIRAT")||out.includes("SIRAT +"),"name preserved");
+    assert(drawnText.includes("100 / 100"),"HP preserved");
+    if(phase==="end")assert(drawnText.includes("CYAN WINS")&&out.includes("DMG 87")&&out.includes("42.0 seconds"),"result retained");
+    else assert(!/\\bDMG\\s+87|\\bTAKEN\\s+87/.test(out),"live damage total");
+    if(phase==="fight")assert(drawnText.some(x=>x.includes("18s")),"timer");
+    checks.push({resolution,mode,hosted,phase});
+   }
+  }
+  assert(t.controls.find(c=>c.id==="matchSeed").read()==="987654321","seed control");
+  assert(t.controls.find(c=>c.id==="hitCount").read()==="12345","hit status");
+  assert(t.controls.find(c=>c.id==="matchFeed").read().includes("DEBUG_EVENT_MARKER"),"event status");
+  assert(t.controls.find(c=>c.id==="damageStatus").read().includes("SIRAT 87"),"damage status");
+  assert(t.controls.find(c=>c.id==="pressureStatus").read()==="ทำงาน","pressure status");
+ }
+ t.setHostedUI(false);
+ return {frames:checks.length,checks,diagnosticsInControls:true};
+}
+const qa=checks(setup(game,config)),newQa=newChecks(setup(game,config),assert),mint=mintChecks(setup(game,config),assert),balance19=balance19Checks(setup(game,config),assert),music=musicChecks(setup(game,config),assert);const viewerHud=viewerHudChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,balance19,music,viewerHud,solo:run(setup(game,config),20,65000),team:run(setup(game,config),1,66000,true)},null,2));
