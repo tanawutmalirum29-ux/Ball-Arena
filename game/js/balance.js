@@ -1,4 +1,4 @@
-/* Ball Arena v2.2.15 — independent immutable defaults; decimal values are not rounded at runtime.
+/* Ball Arena v2.2.16 — independent immutable defaults; decimal values are not rounded at runtime.
  * Counts are integer-valued numbers. Time is seconds; distance is world units; damage is HP.
  * Each reset builds a fresh mode profile, so switching modes cannot leak previous overrides.
  */
@@ -333,5 +333,5 @@ const BallArenaBalance = (() => {
  function freeze(value){if(value&&typeof value==='object'){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;}
  freeze(base);freeze(modes);
  function merge(target,patch){for(const [key,value] of Object.entries(patch)){if(value&&typeof value==='object'&&!Array.isArray(value))merge(target[key]??={},value);else target[key]=value;}return target;}
- return Object.freeze({version:'2.2.15',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
+ return Object.freeze({version:'2.2.16',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
 })();

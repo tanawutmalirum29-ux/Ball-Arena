@@ -1,4 +1,4 @@
-# Ball Arena — v2.2.15
+# Ball Arena — v2.2.16
 
 เกม Auto Battle 1v1 / 2v2 สำหรับ SimVerse Studio v0.18 ขึ้นไป
 
@@ -62,3 +62,7 @@ HUD: เอาแถบประกาศสกิล, ข้อความอ�
 ภาพ: ใช้ไอคอนกระดานฟิสิกส์ ΣF=ma เป็นค่าเริ่มต้นใน Public repository. หากมีสิทธิ์ใช้ภาพบุคคลอย่างเหมาะสม สามารถเพิ่มไฟล์ภาพใน game/assets/images/characters/ และกำหนด src ของ asset-nuengFace ใน game/index.html; ถ้าไม่ได้กำหนดหรือยังโหลดภาพไม่ได้จะใช้ไอคอนเดิม. ไม่ใส่ภาพบุคคลใหม่ใน commit นี้.
 
 QA: physics mock DOM/Canvas, 120Hz. 1v1 ครบ 21 คู่ คู่ละ 40 เกม (840 แมตช์, Seed 27200–27219, สลับฝั่ง): NUENG 123/240 wins, 116 losses, 1 draw (51.250%). ทดสอบ 2v2 210 แมตช์เริ่มต้นและ 3 ชุดจูนค่าละ 210 แมตช์; ชุดที่เลือกทดสอบ Seed ใหม่ 420 แมตช์ ครบ 105 คู่ทีมที่ไม่ซ้ำตัว สลับฝั่ง 2 Seed ต่อคู่: NUENG 126/240 wins, 112 losses, 2 draws (52.500%). รวมการจำลอง 2,100 แมตช์. ทุกแมตช์จบด้วย KO, ตรวจ finite position/HP/damage. ทดสอบ roster, profile, hit/miss, friendly fire, hit once, KO cancellation, 3 sheets, freeze/reset/launch และ regression จาก v2.2.14 ผ่าน. รายละเอียดใน tests/results/v2.2.15-quiz.json. ยังไม่ได้ตรวจภาพ/เสียงบนเบราว์เซอร์จริงหรือ SimVerse ที่ deploy.
+
+## v2.2.16 — NUENG portrait / arrow-only opening
+
+เพิ่มภาพครูหนึ่งจากภาพที่ผู้ใช้ส่งและขอให้ใส่ใน GitHub โดยใช้ภาพครอป JPEG 100×100 ที่ `game/assets/images/characters/nueng.jpg` และ static img src ใน HTML ให้ SimVerse bundle จัดการได้. ใช้ complete/naturalWidth ตรวจการโหลดภาพ ไม่ขึ้นกับ src attribute; fallback กระดานฟิสิกส์ระหว่างโหลดหรือเมื่อภาพเสีย. ลบ START/ROLLING และองศาทั้งใน intro และช่วงพร้อม/เริ่มต่อสู้ เก็บลูกศร การหมุน เสียงสุ่มทิศ และทิศทางเดิม. ไม่เปลี่ยนค่าพลัง. QA: ตรวจ drawImage และข้อความ Canvas ผ่าน mock ใน ready, intro 3 ช่วง และ fight opening; regression สกิลเดิมผ่าน; เปรียบเทียบ 24 คู่การจำลองก่อน/หลัง (48 เกม) ผล HP/damage/winner/เวลาเหมือนกัน. ยังไม่ได้ทดสอบ SimVerse deploy จริง.
