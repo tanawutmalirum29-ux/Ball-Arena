@@ -1,4 +1,4 @@
-/* Ball Arena v2.2.14 — independent immutable defaults; decimal values are not rounded at runtime.
+/* Ball Arena v2.2.15 — independent immutable defaults; decimal values are not rounded at runtime.
  * Counts are integer-valued numbers. Time is seconds; distance is world units; damage is HP.
  * Each reset builds a fresh mode profile, so switching modes cannot leak previous overrides.
  */
@@ -89,6 +89,18 @@ const BallArenaBalance = (() => {
         "type": "shot",
         "bullet": 660.000,
         "frogger": true
+      },
+      "nueng": {
+        "name": "NUENG",
+        "label": "ครูหนึ่ง · Physics Quiz",
+        "color": "#79e3bd",
+        "hp": 100.000,
+        "speed": 238.000,
+        "damage": 7.200,
+        "rate": 0.920,
+        "type": "shot",
+        "bullet": 650.000,
+        "physics": true
       },
       "immortal": {
         "name": "IMMORTAL",
@@ -247,6 +259,18 @@ const BallArenaBalance = (() => {
       "stun": 0.280,
       "kick": 125.000
     },
+    "QUIZ": {
+      "initial": 2.600,
+      "cooldown": 6.500,
+      "count": 3.000,
+      "interval": 0.500,
+      "flight": 0.800,
+      "dodge": 0.320,
+      "radius": 62.000,
+      "damage": 8.200,
+      "stun": 0.160,
+      "fade": 0.300
+    },
     "COMBAT": {
       "slowFactor": 0.610,
       "stunFactor": 0.340,
@@ -289,6 +313,10 @@ const BallArenaBalance = (() => {
       "LOVE": {
         "dps": 6.000
       },
+      "QUIZ": {
+        "damage": 9.000,
+        "cooldown": 6.200
+      },
       "ASSEMBLY": {
         "damageNear": 16.500,
         "damageMid": 12.500,
@@ -305,5 +333,5 @@ const BallArenaBalance = (() => {
  function freeze(value){if(value&&typeof value==='object'){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;}
  freeze(base);freeze(modes);
  function merge(target,patch){for(const [key,value] of Object.entries(patch)){if(value&&typeof value==='object'&&!Array.isArray(value))merge(target[key]??={},value);else target[key]=value;}return target;}
- return Object.freeze({version:'2.2.14',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
+ return Object.freeze({version:'2.2.15',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
 })();

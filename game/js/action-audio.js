@@ -1,5 +1,9 @@
 // Each layer specifies waveform, start/end frequency (Hz), duration, gain and delay.
 const arenaSoundLayers = {
+  chalk: [['noise',3600,1250,.045,.067],['triangle',940,420,.055,.035]],
+  quizBell: [['sine',880,880,.14,.09],['triangle',1175,1175,.2,.045,.1]],
+  quizPaper: [['noise',2100,900,.09,.045]],
+  quizImpact: [['noise',1400,440,.10,.10],['sine',240,85,.16,.08]],
   lunge: [['noise',600,2400,.115,.075],['triangle',220,510,.105,.055]],
   directionTick: [['triangle',1450,780,.035,.065],['noise',3100,1900,.022,.025]],
   directionLock: [['sine',740,740,.12,.085],['triangle',1109,1109,.17,.055,.055]],
