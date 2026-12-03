@@ -2,7 +2,6 @@
 const arenaSoundLayers = {
   stickWind: [['noise',700,2700,.11,.064],['triangle',230,470,.085,.032]],
   stickSlap: [['noise',3200,1000,.045,.15],['triangle',240,85,.075,.075]],
-  ranatNote: [['triangle',587,587,.14,.11],['sine',1174,1174,.065,.045],['sine',2360,2350,.04,.028],['noise',2800,1350,.025,.036]],
   ranatCharge: [['triangle',440,440,.18,.075],['triangle',587,587,.17,.078,.095],['sine',784,784,.18,.06,.19]],
   ranatWave: [['triangle',392,392,.20,.12],['sine',784,784,.14,.06],['sine',1568,1568,.06,.035],['noise',900,550,.10,.042]],
   chalk: [['noise',3600,1250,.045,.067],['triangle',940,420,.055,.035]],
@@ -37,6 +36,37 @@ const arenaSoundLayers = {
   motor: [['sawtooth',85,135,.15,.04]]
 };
 
+// Short, fixed-pitch wooden-bar synthesis (ranat-ek-inspired, not a recording).
+// Modal frequencies are deliberately inharmonic; the brighter modes decay
+// quickly after the mallet strike while the fundamental rings out.
+const ranatPitches = Object.freeze({ranatDo:523.2511306,ranatMi:659.2551138}); // C5, E5
+function createRanatStrike(context, hz) {
+  const duration = .360, sr = context.sampleRate;
+  const buffer = context.createBuffer(1, Math.ceil(duration * sr), sr);
+  const data = buffer.getChannelData(0);
+  const modes = [[1,.88,.086],[2.76,.47,.035],[5.40,.22,.017],[8.93,.09,.008]];
+  let seed = 1729, previous = 0, peak = 0;
+  for (let i = 0; i < data.length; i++) {
+    const t = i / sr;
+    let value = 0;
+    for (const [ratio, gain, decay] of modes) {
+      const f = hz * ratio;
+      if (f < sr * .46) value += gain * Math.exp(-t / decay) * Math.sin(2 * Math.PI * f * t);
+    }
+    // Soft mallet-on-wood transient, independent of the game random seed.
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const white = seed / 2147483648 - 1;
+    const tap = (white - previous) * .045 * Math.exp(-t / .0035);
+    previous = white;
+    const attack = Math.min(1, t / .0018);
+    const tail = Math.min(1, (duration - t) / .035);
+    data[i] = (value + tap) * attack * tail;
+    peak = Math.max(peak, Math.abs(data[i]));
+  }
+  const normalise = .88 / Math.max(peak, 1e-6);
+  for (let i = 0; i < data.length; i++) data[i] *= normalise;
+  return buffer;
+}
 function createArenaSounds(context, output) {
   const mix = context.createGain();
   mix.gain.value = .78;
@@ -44,12 +74,29 @@ function createArenaSounds(context, output) {
   const noise = context.createBuffer(1, Math.ceil(context.sampleRate * .35), context.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const ranatBuffers = new Map(Object.entries(ranatPitches).map(([name, hz]) => [name, createRanatStrike(context, hz)]));
   const lastPlayed = new Map();
   let voices = 0;
   return function play(name, pitch = 1, level = 1) {
     if (context.state !== 'running') return;
     const now = context.currentTime;
+    // One buffer voice per strike, with two distinct notes and no per-note
+    // debounce: two SIRAT fighters can strike at the same instant.
+    if (ranatBuffers.has(name)) {
+      if (voices >= 28 || level <= 0) return;
+      const source = context.createBufferSource();
+      const envelope = context.createGain();
+      source.buffer = ranatBuffers.get(name);
+      envelope.gain.value = .26 * level;
+      source.connect(envelope);
+      envelope.connect(mix);
+      voices++;
+      source.onended = () => { source.disconnect(); envelope.disconnect(); voices--; };
+      source.start(now);
+      return;
+    }
     const layers = arenaSoundLayers[name];
+    if (!layers) return;
     if (now - (lastPlayed.get(name) ?? -1) < .055 || voices + layers.length > 24) return;
     lastPlayed.set(name, now);
     for (const [wave, from, to, duration, volume, delay = 0] of layers) {

@@ -1,0 +1,125 @@
+{
+  "version": "2.2.21",
+  "baseline": "4b3b635be4196b0ce924c21ab3e44f513aed9638",
+  "pcm": [
+    {
+      "sr": 44100,
+      "name": "ranatDo",
+      "hz": 523.5,
+      "peak": 0.8799999952316284,
+      "tailRatio": 0.04532724166182614,
+      "duration": 0.36
+    },
+    {
+      "sr": 44100,
+      "name": "ranatMi",
+      "hz": 659.5,
+      "peak": 0.8799999952316284,
+      "tailRatio": 0.04532972486581349,
+      "duration": 0.36
+    },
+    {
+      "sr": 48000,
+      "name": "ranatDo",
+      "hz": 523.5,
+      "peak": 0.8799999952316284,
+      "tailRatio": 0.04531883506871479,
+      "duration": 0.36
+    },
+    {
+      "sr": 48000,
+      "name": "ranatMi",
+      "hz": 659.5,
+      "peak": 0.8799999952316284,
+      "tailRatio": 0.04534337821309314,
+      "duration": 0.36
+    }
+  ],
+  "notes": [
+    {
+      "name": "ranatDo",
+      "pitch": 1,
+      "level": 0.85,
+      "elapsed": 0
+    },
+    {
+      "name": "ranatMi",
+      "pitch": 1,
+      "level": 0.85,
+      "elapsed": 0.15
+    },
+    {
+      "name": "ranatDo",
+      "pitch": 1,
+      "level": 0.85,
+      "elapsed": 0.95
+    },
+    {
+      "name": "ranatMi",
+      "pitch": 1,
+      "level": 0.85,
+      "elapsed": 1.0999999999999999
+    }
+  ],
+  "regress": {
+    "qa": {
+      "profileSwitch": true,
+      "wallBodies": true,
+      "wallProjectiles": true,
+      "ultimateImmutable": true,
+      "lunge": true,
+      "cling": true,
+      "reel": true,
+      "loveFields": [
+        4,
+        5
+      ]
+    },
+    "quiz": {
+      "roster": true,
+      "profile": true,
+      "impact": true,
+      "dodge": true,
+      "noFriendlyFire": true,
+      "singleHit": true,
+      "koCancel": true,
+      "threeSheets": true,
+      "resetLaunch": true
+    },
+    "mint": {
+      "roster": true,
+      "hitOnce": true,
+      "dodge": true,
+      "combo": true,
+      "stun": true,
+      "enemyWall": true,
+      "allyWall": true,
+      "KO": true,
+      "reset": true
+    },
+    "balance19": {
+      "castGuard": true,
+      "castDirectUnchanged": true,
+      "rangeBands": true,
+      "ordinaryBite": true,
+      "counterBite": true,
+      "thirdPartyGuard": true,
+      "guardEnds": true,
+      "modeIsolation": true
+    },
+    "music": {
+      "roster": true,
+      "melee": true,
+      "notePair": true,
+      "threeWaves": true,
+      "dodge": true,
+      "allyImmune": true,
+      "interrupt": true,
+      "ko": true,
+      "resetLaunch": true,
+      "modeProfile": true
+    }
+  },
+  "identicalPairs": 24,
+  "scope": "PCM numerical analysis and mocked Web Audio/DOM/Canvas, not listening test or deployed browser"
+}
