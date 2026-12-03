@@ -1,4 +1,4 @@
-# Ball Arena — v2.2.16
+# Ball Arena — v2.2.17
 
 เกม Auto Battle 1v1 / 2v2 สำหรับ SimVerse Studio v0.18 ขึ้นไป
 
@@ -66,3 +66,7 @@ QA: physics mock DOM/Canvas, 120Hz. 1v1 ครบ 21 คู่ คู่ละ 4
 ## v2.2.16 — NUENG portrait / arrow-only opening
 
 เพิ่มภาพครูหนึ่งจากภาพที่ผู้ใช้ส่งและขอให้ใส่ใน GitHub โดยใช้ภาพครอป JPEG 100×100 ที่ `game/assets/images/characters/nueng.jpg` และ static img src ใน HTML ให้ SimVerse bundle จัดการได้. ใช้ complete/naturalWidth ตรวจการโหลดภาพ ไม่ขึ้นกับ src attribute; fallback กระดานฟิสิกส์ระหว่างโหลดหรือเมื่อภาพเสีย. ลบ START/ROLLING และองศาทั้งใน intro และช่วงพร้อม/เริ่มต่อสู้ เก็บลูกศร การหมุน เสียงสุ่มทิศ และทิศทางเดิม. ไม่เปลี่ยนค่าพลัง. QA: ตรวจ drawImage และข้อความ Canvas ผ่าน mock ใน ready, intro 3 ช่วง และ fight opening; regression สกิลเดิมผ่าน; เปรียบเทียบ 24 คู่การจำลองก่อน/หลัง (48 เกม) ผล HP/damage/winner/เวลาเหมือนกัน. ยังไม่ได้ทดสอบ SimVerse deploy จริง.
+
+## v2.2.17 — Clean portraits and HUD parity
+
+เอาป้ายตัวเลข HP ที่ทับใบหน้าของลูกบอลออกทุกตัว รวมภาพเปิดตัว/สรุปผล (อมตะแสดง ∞ เฉพาะ HUD) คงแถบเลือดและคูลดาวน์ใต้บอล, HP/DMG บน HUD และตัวเลขดาเมจขณะโจมตีตามการตั้งค่า. รวมทะเบียนภาพตัวละครสำหรับวาดในสนามและ HUD; ครูหนึ่งแสดงภาพใน HUD ทั้งตอนมีชีวิตและ KO. เพิ่มภาพขนาดเล็กใน square compact HUD โดยไม่เปลี่ยนขนาดการ์ด. ไม่เปลี่ยนค่าพลังหรือฟิสิกส์. QA: Canvas/DOM mock ตรวจภาพและไม่มีตัวเลขทับหน้า 8 ตัว x 2 แบบ, HUD 6 resolution x 2 mode รวม KO, regression สกิลเดิม และผลจำลองก่อน/หลัง 24 คู่ (48 เกม) ตรงกัน. ยังไม่ได้ทดสอบบน SimVerse deployed.

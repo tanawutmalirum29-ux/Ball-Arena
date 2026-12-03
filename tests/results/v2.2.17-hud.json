@@ -1,0 +1,170 @@
+{
+  "version": "2.2.17",
+  "baseline": "fbb89bbfcefcb973b007f598f8b2716a066cd631",
+  "scope": "mock DOM/Canvas draw calls and game physics, no deployed browser",
+  "portraitChecks": [
+    [
+      "kao",
+      false
+    ],
+    [
+      "kao",
+      true
+    ],
+    [
+      "kla",
+      false
+    ],
+    [
+      "kla",
+      true
+    ],
+    [
+      "tes",
+      false
+    ],
+    [
+      "tes",
+      true
+    ],
+    [
+      "ay",
+      false
+    ],
+    [
+      "ay",
+      true
+    ],
+    [
+      "ing",
+      false
+    ],
+    [
+      "ing",
+      true
+    ],
+    [
+      "pi",
+      false
+    ],
+    [
+      "pi",
+      true
+    ],
+    [
+      "nueng",
+      false
+    ],
+    [
+      "nueng",
+      true
+    ],
+    [
+      "immortal",
+      false
+    ],
+    [
+      "immortal",
+      true
+    ]
+  ],
+  "hudChecks": [
+    {
+      "resolution": "1080x1920",
+      "mode": "1v1",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "1080x1920",
+      "mode": "2v2",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "1920x1080",
+      "mode": "1v1",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "1920x1080",
+      "mode": "2v2",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "1080x1080",
+      "mode": "1v1",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "1080x1080",
+      "mode": "2v2",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "720x1280",
+      "mode": "1v1",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "720x1280",
+      "mode": "2v2",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "1280x720",
+      "mode": "1v1",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "1280x720",
+      "mode": "2v2",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "720x720",
+      "mode": "1v1",
+      "alive": true,
+      "ko": true
+    },
+    {
+      "resolution": "720x720",
+      "mode": "2v2",
+      "alive": true,
+      "ko": true
+    }
+  ],
+  "qa": {
+    "profileSwitch": true,
+    "wallBodies": true,
+    "wallProjectiles": true,
+    "ultimateImmutable": true,
+    "lunge": true,
+    "cling": true,
+    "reel": true,
+    "loveFields": [
+      4,
+      5
+    ]
+  },
+  "quiz": {
+    "roster": true,
+    "profile": true,
+    "impact": true,
+    "dodge": true,
+    "noFriendlyFire": true,
+    "singleHit": true,
+    "koCancel": true,
+    "threeSheets": true,
+    "resetLaunch": true
+  },
+  "identicalPairs": 24
+}
