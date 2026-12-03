@@ -1,4 +1,4 @@
-/* Ball Arena v2.2.17 — independent immutable defaults; decimal values are not rounded at runtime.
+/* Ball Arena v2.2.18 — independent immutable defaults; decimal values are not rounded at runtime.
  * Counts are integer-valued numbers. Time is seconds; distance is world units; damage is HP.
  * Each reset builds a fresh mode profile, so switching modes cannot leak previous overrides.
  */
@@ -101,6 +101,18 @@ const BallArenaBalance = (() => {
         "type": "shot",
         "bullet": 650.000,
         "physics": true
+      },
+      "mint": {
+        "name": "MINT",
+        "label": "ครูมิ้นท์ · Red Hand Stick",
+        "color": "#45c2a0",
+        "hp": 100.000,
+        "speed": 238.000,
+        "damage": 11.500,
+        "rate": 0.720,
+        "type": "stick",
+        "stick": true,
+        "approach": 500.000
       },
       "immortal": {
         "name": "IMMORTAL",
@@ -271,6 +283,22 @@ const BallArenaBalance = (() => {
       "stun": 0.160,
       "fade": 0.300
     },
+    "STICK": {
+      "reach": 85.000,
+      "headRadius": 12.000,
+      "windup": 0.075,
+      "swing": 0.145,
+      "recover": 0.060,
+      "arc": 2.600,
+      "lead": 0.065,
+      "kick": 72.000,
+      "comboInitial": 2.600,
+      "comboCooldown": 5.500,
+      "comboCount": 3.000,
+      "comboDamage": 9.500,
+      "comboInterval": 0.310,
+      "comboKick": 48.000
+    },
     "COMBAT": {
       "slowFactor": 0.610,
       "stunFactor": 0.340,
@@ -291,6 +319,7 @@ const BallArenaBalance = (() => {
  const modes = {
     "1v1": {
       "classes": {
+        "mint": {"damage": 11.800, "rate": 0.700, "approach": 525.000},
         "ay": {
           "damage": 7.650,
           "rate": 1.020,
@@ -300,7 +329,8 @@ const BallArenaBalance = (() => {
       },
       "LOVE": {
         "aimEvery": 3.000
-      }
+      },
+      "STICK": {"comboDamage": 9.800}
     },
     "2v2": {
       "classes": {
@@ -333,5 +363,5 @@ const BallArenaBalance = (() => {
  function freeze(value){if(value&&typeof value==='object'){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;}
  freeze(base);freeze(modes);
  function merge(target,patch){for(const [key,value] of Object.entries(patch)){if(value&&typeof value==='object'&&!Array.isArray(value))merge(target[key]??={},value);else target[key]=value;}return target;}
- return Object.freeze({version:'2.2.17',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
+ return Object.freeze({version:'2.2.18',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
 })();

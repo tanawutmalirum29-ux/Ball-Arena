@@ -1,5 +1,7 @@
 // Each layer specifies waveform, start/end frequency (Hz), duration, gain and delay.
 const arenaSoundLayers = {
+  stickWind: [['noise',700,2700,.11,.064],['triangle',230,470,.085,.032]],
+  stickSlap: [['noise',3200,1000,.045,.15],['triangle',240,85,.075,.075]],
   chalk: [['noise',3600,1250,.045,.067],['triangle',940,420,.055,.035]],
   quizBell: [['sine',880,880,.14,.09],['triangle',1175,1175,.2,.045,.1]],
   quizPaper: [['noise',2100,900,.09,.045]],

@@ -6,20 +6,20 @@ const game=fs.readFileSync(path.join(__dirname,'../game/js/game.js'),'utf8');
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}});
 function setup(code,config=''){
  const end="requestAnimationFrame(frame);\n})();";
- const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},updateQuiz,draw,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
+ const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
  if(ex===code)throw Error("Instrumentation anchor");
  const els=new Map();function el(){return {getAttribute(){return null},style:{},dataset:{},classList:{toggle(){}},append(){},addEventListener(){},getContext(){return ctx},complete:true,naturalWidth:200,naturalHeight:200,width:1080,height:1920,src:"data:audio/wav;base64,AA",play(){return Promise.resolve()}}}
  const doc={body:el(),getElementById(id){if(!els.has(id))els.set(id,el());return els.get(id)},createElement:el,addEventListener(){},activeElement:null};
  let t;Function("window","document","requestAnimationFrame","returnTest",config+"\n"+ex)({},doc,()=>{},v=>t=v);
  Object.assign(t.settings,{autoSeed:false,intro:false,effects:false,showDamage:false,showTrails:false,practice:false,timeLimit:60,assist:.65,pressure:true});return t;
 }
-const keys=["kao","kla","tes","ay","ing","pi","nueng"],pairs=[];for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)pairs.push([keys[i],keys[j]]);
+const keys=["kao","kla","tes","ay","ing","pi","nueng","mint"],pairs=[];for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)pairs.push([keys[i],keys[j]]);
 const assert=(v,m)=>{if(!v)throw Error("FAIL "+m)};
 function run(t,n,seed,team=false){
  const roster=Object.fromEntries(keys.map(k=>[k,[0,0,0,0]])),table=[];let dur=0,draw=0,ko=0,cyan=0,games=0;
  function game(a,b,s){Object.assign(t.settings,{mode:a.length===1?"1v1":"2v2",a1:a[0],a2:a[1]||"kao",b1:b[0],b2:b[1]||"kla",seed:s});t.reset();t.start();for(let k=0;k<7300&&t.state.phase!=="end";k++)t.step(1/120);const q=t.state;assert(q.phase==="end"&&q.balls.every(x=>Number.isFinite(x.hp)&&Number.isFinite(x.damage)&&Number.isFinite(x.x)&&Number.isFinite(x.y)),"valid match "+s);for(const b of q.balls){const z=roster[b.key];z[0]++;z[q.winner===null?3:q.winner===b.team?1:2]++}dur+=q.elapsed;draw+=Number(q.winner===null);ko+=Number(q.reason==="KNOCKOUT");cyan+=Number(q.winner===0);games++;return q.winner;}
  if(!team){for(const [a,b] of pairs){let w=0,l=0,d=0;for(let j=0;j<n;j++)for(let side=0;side<2;side++){const q=game(side?[b]:[a],side?[a]:[b],seed+j);q===null?d++:q===side?w++:l++;}table.push([a,b,w,l,d]);}}
- else{const plans=[];for(let i=0;i<pairs.length;i++)for(let j=i+1;j<pairs.length;j++)if(!pairs[i].some(x=>pairs[j].includes(x)))plans.push([pairs[i],pairs[j]]);assert(plans.length===105,"plans");for(const [i,p] of plans.entries())for(let j=0;j<n;j++)for(let side=0;side<2;side++)game(p[side],p[1-side],seed+i+j*100);}
+ else{const plans=[];for(let i=0;i<pairs.length;i++)for(let j=i+1;j<pairs.length;j++)if(!pairs[i].some(x=>pairs[j].includes(x)))plans.push([pairs[i],pairs[j]]);assert(plans.length===210,"plans");for(const [i,p] of plans.entries())for(let j=0;j<n;j++)for(let side=0;side<2;side++)game(p[side],p[1-side],seed+i+j*100);}
  return {games,roster,table,avgT:dur/games,draw,ko,cyan};
 }
 function checks(t){
@@ -63,4 +63,19 @@ function newChecks(t,assert){
  teacher=t.state.balls[0];teacher.quizCool=0;t.updateQuiz(1/120,t.state.balls);t.state.elapsed=.5;t.updateQuiz(1/120,t.state.balls);t.state.elapsed=1;t.updateQuiz(1/120,t.state.balls);assert(teacher.quizSerial===3&&!teacher.quizCast,"three sheets");
  t.draw();t.prepareRestart();assert(!t.state.quizzes.length&&t.state.frozen,"reset/freeze");t.launch();assert(!t.state.frozen,"launch");return {roster:true,profile:true,impact:true,dodge:true,noFriendlyFire:true,singleHit:true,koCancel:true,threeSheets:true,resetLaunch:true};
 }
-const qa=checks(setup(game,config));const newQa=newChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,solo:run(setup(game,config),20,27200),team:run(setup(game,config),2,29200,true)},null,2));
+
+function mintChecks(t,assert){
+ Object.assign(t.settings,{mode:"2v2",a1:"mint",a2:"kao",b1:"immortal",b2:"immortal",practice:true,seed:40713});t.reset();t.start();
+ assert(t.controls.find(c=>c.id==="a1").options.some(o=>o.value==="mint"),"mint roster");
+ function ready(distance=106){t.reset();t.start();const [b,ally,e,e2]=t.state.balls,x=t.arena.x+230,y=t.arena.y+260;for(const v of [b,ally,e,e2]){v.vx=v.vy=0;v.stun=0;}Object.assign(b,{x,y,cool:0,stickComboCool:99});Object.assign(ally,{x:x+distance,y});Object.assign(e,{x:x+distance,y});Object.assign(e2,{x:x+250,y:y+150});return [b,ally,e,e2];}
+ let [b,ally,e,e2]=ready();assert(t.beginStick(b,e),"begin");for(let i=0;i<45;i++){t.state.elapsed+=1/120;t.updateStick(1/120,t.state.balls);}
+ assert(Math.abs(e.taken-t.classes.mint.damage)<1e-8&&ally.taken===0&&e2.taken===0,"normal one hit, no friendly damage");
+ [b,ally,e,e2]=ready();assert(t.beginStick(b,e),"miss begin");e.y+=200;for(let i=0;i<45;i++){t.state.elapsed+=1/120;t.updateStick(1/120,t.state.balls);}assert(e.taken===0,"can dodge");
+ [b,ally,e,e2]=ready();b.stickComboCool=0;for(let i=0;i<145;i++){t.state.elapsed+=1/120;t.updateStick(1/120,t.state.balls);}assert(Math.abs(e.taken-3*t.STICK.comboDamage)<1e-8,"three hits only");
+ [b,ally,e,e2]=ready();b.stickComboCool=0;t.updateStick(1/120,t.state.balls);b.stun=.3;t.updateStick(1/120,t.state.balls);assert(!b.stickCombo&&!b.stickSwing&&e.taken===0,"stun cancels");
+ [b,ally,e,e2]=ready();t.state.walls.push({owner:e.id,team:e.team,x1:b.x+55,y1:b.y-120,x2:b.x+55,y2:b.y+120,hp:36,life:2.4,large:false});assert(!t.stickInRange(b,e),"wall blocks trigger");t.beginStick(b,e);for(let i=0;i<45;i++){t.state.elapsed+=1/120;t.updateStick(1/120,t.state.balls);}assert(e.taken===0,"wall blocks swing");
+ t.state.walls[0].team=b.team;t.state.walls[0].owner=ally.id;b.cool=0;t.beginStick(b,e);for(let i=0;i<45;i++){t.state.elapsed+=1/120;t.updateStick(1/120,t.state.balls);}assert(e.taken>0,"friendly wall allowed");
+ [b,ally,e,e2]=ready();b.stickComboCool=0;t.updateStick(1/120,t.state.balls);b.hp=0;t.updateStick(1/120,t.state.balls);assert(!b.stickSwing&&!b.stickCombo,"KO clears");
+ t.prepareRestart();assert(t.state.balls.every(b=>!b.stickSwing&&!b.stickCombo),"reset clears");return {roster:true,hitOnce:true,dodge:true,combo:true,stun:true,enemyWall:true,allyWall:true,KO:true,reset:true};
+}
+const qa=checks(setup(game,config));const newQa=newChecks(setup(game,config),assert);const mint=mintChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,solo:run(setup(game,config),30,38100),team:run(setup(game,config),1,39100,true)},null,2));
