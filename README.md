@@ -1,4 +1,4 @@
-# Ball Arena — v2.3.1
+# Ball Arena — v2.3.2
 
 เกม Auto Battle 1v1 / 2v2 สำหรับ SimVerse Studio v0.18 ขึ้นไป
 
@@ -112,3 +112,7 @@ QA: ทดสอบ source จริง 120Hz ผ่าน DOM/Canvas จำล�
 ## v2.3.1 — Clean viewer HUD
 
 แยกข้อมูลเทคนิคออกจาก Canvas: ลบ Seed, MATCH FEED, จำนวน hits, DMG/TAKEN ระหว่างสู้ และป้าย OVERTIME PRESSURE ในทุกขนาดภาพ; คงรูป/ชื่อ/HP/เวลา/ลูกศร/แถบคูลดาวน์/ตัวเลขดาเมจตามตัวเลือกเดิม และผลการแข่งขันพร้อมดาเมจรวมและเวลา. ย้ายยอดดาเมจ, จำนวน hit, event feed และ pressure status ไปที่ Battle controls; Seed ยังคงอยู่ใน Match controls. ลดความสูง HUD ปกติ แต่คงตำแหน่งและขนาดสนามจริง, ค่าพลัง, เสียง, SDK และการสุ่ม Seed เดิม. QA: mock Canvas 6 resolution x 2 mode x 2 hosted states x 4 phase = 96 frames; ตรวจข้อความและ control statuses, regression สกิลเดิม, ฟิสิกส์เทียบก่อน/หลัง 24 คู่ (48 เกม) ผลตรงกัน. ไม่ได้ตรวจ SimVerse deployed จริง.
+
+## v2.3.2 — Named winners and clean result layout
+
+ประกาศชื่อผู้ชนะจริงใน 1v1 (KAO WINS) และสมาชิกทีมทั้งหมดใน 2v2 (KAO + KLA WIN) รวมถึงเพื่อนที่ KO; กรณีเสมอแสดง DRAW และภาพทุกฝ่าย ไม่เลือกสีเป็นผู้ชนะ. แมตช์ตัวละครเหมือนกันทั้งสองฝั่งระบุสีทีมในบรรทัดเหตุผลเพื่อแยกฝ่าย. จัดรูปสรุปผลเป็นภาพใบหน้าโดยไม่มีอาวุธทับ; แถวผู้ชนะมาก่อนและแสดง HP/DMG รายคน, ข้อมูลอมตะแสดง TAKEN; ขนาดตัวอักษรปรับตามความกว้างจริง. สถานะแผงควบคุมใช้ชื่อผู้ชนะเดียวกัน. จับเวลาของ landscape อยู่กลางด้านบน; ชื่อบอลและแถบเลือด/คูลดาวน์สลับด้านเมื่ออยู่ริมสนามโดยไม่ทับหน้า. คงพื้นที่ฟิสิกส์, ค่าพลัง, เสียง, Seed/ข้อมูลเทคนิคในแผงควบคุมเดิม. QA: 96 viewer frames, 144 result cases (6 resolution × 2 mode × 2 hosted states × 6 scenarios), 4 corner labels, regression และเปรียบเทียบ 24 คู่ (48 เกม) ผลฟิสิกส์เท่าเดิม. ตรวจ Canvas mock และประมาณขอบข้อความ ไม่ใช่ภาพจริงจาก SimVerse deploy.

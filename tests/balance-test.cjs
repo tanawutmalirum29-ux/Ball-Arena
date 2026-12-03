@@ -3,11 +3,11 @@ const fs=require('node:fs'),path=require('node:path');
 const config=['presentation.js','balance.js'].map(file=>fs.readFileSync(path.join(__dirname,'../game/js',file),'utf8')).join('\n');
 const game=fs.readFileSync(path.join(__dirname,'../game/js/game.js'),'utf8');
 
-const drawnText=[];
-const ctx=new Proxy({fillText(v){drawnText.push(String(v));},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}});
+const drawnText=[],textBounds=[];
+const ctx=new Proxy({fillText(v,x,y){drawnText.push(String(v));textBounds.push({value:String(v),x,y,width:this.measureText(v).width,size:Number((this.font||'20px').match(/([0-9.]+)px/)?.[1]||20),align:this.textAlign});},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText(v){const size=Number((this.font||'20px').match(/([0-9.]+)px/)?.[1]||20);return {width:String(v).length*size*.69};}},{get:(o,k)=>k in o?o[k]:()=>{}});
 function setup(code,config=''){
  const end="requestAnimationFrame(frame);\n})();";
- const ex=code.replace(end,"returnTest({get state(){return state},setHostedUI,settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get MUSIC(){return MUSIC},updateMusic,musicStrike,drawIntro,drawEnd,drawPortrait,dims,paintRosterPreview,get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
+ const ex=code.replace(end,"returnTest({get state(){return state},setHostedUI,winnerLabel,resultSideTag,settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get MUSIC(){return MUSIC},updateMusic,musicStrike,drawIntro,drawEnd,drawPortrait,dims,paintRosterPreview,get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
  if(ex===code)throw Error("Instrumentation anchor");
  const els=new Map();function el(){return {setAttribute(){},getAttribute(){return null},style:{},dataset:{},classList:{toggle(){}},append(){},addEventListener(){},getContext(){return ctx},complete:true,naturalWidth:200,naturalHeight:200,width:1080,height:1920,src:"data:audio/wav;base64,AA",play(){return Promise.resolve()}}}
  const doc={body:el(),getElementById(id){if(!els.has(id))els.set(id,el());return els.get(id)},createElement:el,addEventListener(){},activeElement:null};
@@ -121,11 +121,11 @@ function viewerHudChecks(t,assert){
     t.state.balls[0].damage=87;
     drawnText.length=0;t.draw();
     const out=drawnText.join(" | ");
-    assert(!/SEED|987654321|MATCH FEED|DEBUG_EVENT_MARKER|12345|\\bHITS?\\b|OVERTIME PRESSURE/i.test(out),"technical text in "+resolution+" "+mode+" "+phase);
+    assert(!/SEED|987654321|MATCH FEED|DEBUG_EVENT_MARKER|12345|\bHITS?\b|OVERTIME PRESSURE/i.test(out),"technical text in "+resolution+" "+mode+" "+phase);
     assert(drawnText.includes("SIRAT")||out.includes("SIRAT +"),"name preserved");
     assert(drawnText.includes("100 / 100"),"HP preserved");
-    if(phase==="end")assert(drawnText.includes("CYAN WINS")&&out.includes("DMG 87")&&out.includes("42.0 seconds"),"result retained");
-    else assert(!/\\bDMG\\s+87|\\bTAKEN\\s+87/.test(out),"live damage total");
+    if(phase==="end")assert(drawnText.includes(mode==="1v1"?"SIRAT WINS":"SIRAT + KAO WIN")&&out.includes("DMG 87")&&out.includes("42.0 seconds"),"result retained");
+    else assert(!/\bDMG\s+87|\bTAKEN\s+87/.test(out),"live damage total");
     if(phase==="fight")assert(drawnText.some(x=>x.includes("18s")),"timer");
     checks.push({resolution,mode,hosted,phase});
    }
@@ -139,4 +139,43 @@ function viewerHudChecks(t,assert){
  t.setHostedUI(false);
  return {frames:checks.length,checks,diagnosticsInControls:true};
 }
-const qa=checks(setup(game,config)),newQa=newChecks(setup(game,config),assert),mint=mintChecks(setup(game,config),assert),balance19=balance19Checks(setup(game,config),assert),music=musicChecks(setup(game,config),assert);const viewerHud=viewerHudChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,balance19,music,viewerHud,solo:run(setup(game,config),20,65000),team:run(setup(game,config),1,66000,true)},null,2));
+function namedResultChecks(t,assert){
+ const checks=[];
+ for(const resolution of ["1080x1920","720x1280","1920x1080","1280x720","1080x1080","720x720"])
+ for(const mode of ["1v1","2v2"])
+ for(const hosted of [false,true])
+ for(const scenario of ["cyan","coral","draw","mirror","timeout","longNames"]){
+  Object.assign(t.settings,{resolution,mode,a1:"sirat",a2:"kao",b1:"nueng",b2:"mint",seed:987654321,autoSeed:false,intro:false,practice:false});
+  if(scenario==="mirror")Object.assign(t.settings,{b1:"sirat",b2:"kao"});
+  if(scenario==="longNames")Object.assign(t.settings,{a1:"immortal",a2:"immortal"});
+  t.dims();t.reset();t.setHostedUI(hosted);
+  const q=t.state;q.phase="end";q.elapsed=42;q.winner=scenario==="draw"?null:scenario==="coral"?1:0;q.reason=scenario==="timeout"?"TIME LIMIT · HP %":"KNOCKOUT";
+  q.balls.forEach((b,i)=>{b.hp=q.winner===null?0:b.team===q.winner?(i%2===0?13:0):0;b.damage=40+i;});
+  drawnText.length=textBounds.length=0;t.drawEnd();
+  const expected=q.winner===null?"DRAW":q.balls.filter(b=>b.team===q.winner).map(b=>t.classes[b.key].name).join(" + ")+(mode==="1v1"?" WINS":" WIN");
+  assert(t.winnerLabel()===expected&&drawnText.includes(expected),"headline "+resolution+" "+scenario);
+  assert(t.controls.find(c=>c.id==="matchStatus").read().startsWith(expected),"controls match");
+  assert(!drawnText.some(v=>v==="CYAN WINS"||v==="CORAL WINS"||/SEED|MATCH FEED/i.test(v)),"no color-only or diagnostics");
+  assert(q.balls.every(b=>drawnText.includes(t.classes[b.key].name)),"all members");
+  assert(drawnText.filter(v=>v.startsWith("HP ")).length===q.balls.length,"individual stats");
+  assert(scenario!=="mirror"||drawnText.includes("KNOCKOUT · CYAN"),"mirror disambiguation");
+  assert(q.winner!==null||!drawnText.includes("WINNER")&&!drawnText.includes("WINNERS"),"draw is neutral");
+  for(const r of textBounds){
+   const l=r.align==="left"?r.x:r.align==="right"?r.x-r.width:r.x-r.width/2;
+   assert(Number.isFinite(l)&&l>=t.arena.x+1&&l+r.width<=t.arena.x+t.arena.w-1,"text width "+r.value);
+   assert(r.y-r.size/2>=t.arena.y&&r.y+r.size/2<=t.arena.y+t.arena.h,"text height "+r.value);
+  }
+  checks.push({resolution,mode,hosted,scenario});
+ }
+ // Edge labels must stay inside the court and clear of the portrait.
+ for(const corner of [[0,0],[1,0],[0,1],[1,1]]){
+  Object.assign(t.settings,{mode:"1v1",a1:"sirat",b1:"mint",resolution:"1080x1920"});t.dims();t.reset();
+  const b=t.state.balls[0],a=t.arena;b.x=a.x+b.r+corner[0]*(a.w-2*b.r);b.y=a.y+b.r+corner[1]*(a.h-2*b.r);
+  t.state.phase="fight";t.state.elapsed=2;
+  drawnText.length=textBounds.length=0;t.drawBall(b);const name=textBounds.find(v=>v.value==="SIRAT");
+  assert(name&&name.x-name.width/2>=a.x&&name.x+name.width/2<=a.x+a.w,"edge name x");
+  assert(name.y-name.size/2>=a.y&&name.y+name.size/2<=a.y+a.h&&Math.abs(name.y-b.y)>b.r+name.size/2,"edge name y");
+ }
+ t.setHostedUI(false);return {resultCases:checks.length,checks,edgeCorners:4};
+}
+const qa=checks(setup(game,config)),newQa=newChecks(setup(game,config),assert),mint=mintChecks(setup(game,config),assert),balance19=balance19Checks(setup(game,config),assert),music=musicChecks(setup(game,config),assert);const viewerHud=viewerHudChecks(setup(game,config),assert);const namedResult=namedResultChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,balance19,music,viewerHud,namedResult,solo:run(setup(game,config),20,65000),team:run(setup(game,config),1,66000,true)},null,2));
