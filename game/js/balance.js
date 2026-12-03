@@ -1,4 +1,4 @@
-/* Ball Arena v2.2.18 — independent immutable defaults; decimal values are not rounded at runtime.
+/* Ball Arena v2.2.19 — independent immutable defaults; decimal values are not rounded at runtime.
  * Counts are integer-valued numbers. Time is seconds; distance is world units; damage is HP.
  * Each reset builds a fresh mode profile, so switching modes cannot leak previous overrides.
  */
@@ -149,7 +149,8 @@ const BallArenaBalance = (() => {
       "houseFallTime": 0.780,
       "houseDodge": 0.380,
       "houseDamage": 6.000,
-      "houseRange": 75.000
+      "houseRange": 75.000,
+      "dotDamageFactor": 1.000
     },
     "ASSEMBLY": {
       "initial": 2.800,
@@ -260,7 +261,9 @@ const BallArenaBalance = (() => {
       "throwFactor": 1.200,
       "throwTime": 0.250,
       "counterBites": [0.180, 0.420, 0.660],
-      "counterRecovery": 0.340
+      "counterRecovery": 0.340,
+      "outsideDamageFactor": 1.000,
+      "counterBiteFactor": 1.000
     },
     "SHARK": {
       "initial": 1.400,
@@ -297,7 +300,11 @@ const BallArenaBalance = (() => {
       "comboCount": 3.000,
       "comboDamage": 9.500,
       "comboInterval": 0.310,
-      "comboKick": 48.000
+      "comboKick": 48.000,
+      "retreatDistance": 110.000,
+      "holdDistance": 135.000,
+      "retreatFactor": 0.800,
+      "holdFactor": 0.250
     },
     "COMBAT": {
       "slowFactor": 0.610,
@@ -319,29 +326,60 @@ const BallArenaBalance = (() => {
  const modes = {
     "1v1": {
       "classes": {
-        "mint": {"damage": 11.800, "rate": 0.700, "approach": 525.000},
+        "mint": {
+          "damage": 11.200,
+          "rate": 0.740,
+          "approach": 575.000
+        },
         "ay": {
           "damage": 7.650,
           "rate": 1.020,
           "reach": 70.000,
           "approach": 220.000
+        },
+        "tes": {
+          "damage": 9.900,
+          "sharkDamage": 21.900,
+          "sharkCooldown": 4.350
+        },
+        "kao": {
+          "bikeDamage": 22.000,
+          "bikeCooldown": 3.400
+        },
+        "nueng": {
+          "damage": 7.550
+        },
+        "pi": {
+          "damage": 2.575
         }
       },
       "LOVE": {
-        "aimEvery": 3.000
+        "aimEvery": 3.000,
+        "dps": 6.150
       },
-      "STICK": {"comboDamage": 9.800}
+      "STICK": {
+        "comboDamage": 9.400
+      },
+      "ULT": {
+        "dotDamageFactor": 0.650
+      },
+      "REEL": {
+        "counterBiteFactor": 0.980
+      },
+      "QUIZ": {
+        "cooldown": 6.350
+      }
     },
     "2v2": {
       "classes": {
         "tes": {
-          "damage": 10.750,
-          "sharkDamage": 23.500,
+          "damage": 10.950,
+          "sharkDamage": 24.000,
           "sharkCooldown": 4.000
         }
       },
       "LOVE": {
-        "dps": 6.000
+        "dps": 5.900
       },
       "QUIZ": {
         "damage": 9.000,
@@ -352,16 +390,23 @@ const BallArenaBalance = (() => {
         "damageMid": 12.500,
         "damageFar": 9.500,
         "damageEdge": 6.500,
-        "cooldown": 8.250,
+        "cooldown": 8.650,
         "slowNear": 1.200,
         "slowMid": 0.900,
         "slowFar": 0.650,
         "slowEdge": 0.420
+      },
+      "REEL": {
+        "outsideDamageFactor": 0.850
+      },
+      "STICK": {
+        "retreatFactor": 0.000,
+        "holdFactor": 1.000
       }
     }
   };
  function freeze(value){if(value&&typeof value==='object'){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;}
  freeze(base);freeze(modes);
  function merge(target,patch){for(const [key,value] of Object.entries(patch)){if(value&&typeof value==='object'&&!Array.isArray(value))merge(target[key]??={},value);else target[key]=value;}return target;}
- return Object.freeze({version:'2.2.18',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
+ return Object.freeze({version:'2.2.19',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
 })();

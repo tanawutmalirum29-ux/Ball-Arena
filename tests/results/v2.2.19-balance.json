@@ -1,0 +1,690 @@
+{
+  "version": "2.2.19",
+  "baselineCommit": "a4fca635a7566f29ee3ab4db9cedfa282dfe87a7",
+  "scope": "Game physics at 120 Hz using mocked DOM/Canvas; not a real browser or deployed SimVerse test",
+  "testedBlobs": {
+    "game": "a20075fd498ddc40cc9b079a62de7d2b8a957b79",
+    "balance": "ef3a2fe4bc102f904afd712b357af717e0f3b797",
+    "tests": "1bdbb4a9d141716fcc5657f1ab07573bdd064668"
+  },
+  "solo": {
+    "seed": [
+      55200,
+      55229
+    ],
+    "before": {
+      "games": 1680,
+      "roster": {
+        "kao": [
+          420,
+          179,
+          229,
+          12
+        ],
+        "kla": [
+          420,
+          201,
+          218,
+          1
+        ],
+        "tes": [
+          420,
+          241,
+          170,
+          9
+        ],
+        "ay": [
+          420,
+          213,
+          204,
+          3
+        ],
+        "ing": [
+          420,
+          212,
+          205,
+          3
+        ],
+        "pi": [
+          420,
+          220,
+          194,
+          6
+        ],
+        "nueng": [
+          420,
+          182,
+          234,
+          4
+        ],
+        "mint": [
+          420,
+          213,
+          207,
+          0
+        ]
+      },
+      "table": [
+        [
+          "kao",
+          "kla",
+          25,
+          35,
+          0
+        ],
+        [
+          "kao",
+          "tes",
+          38,
+          17,
+          5
+        ],
+        [
+          "kao",
+          "ay",
+          19,
+          41,
+          0
+        ],
+        [
+          "kao",
+          "ing",
+          20,
+          39,
+          1
+        ],
+        [
+          "kao",
+          "pi",
+          33,
+          23,
+          4
+        ],
+        [
+          "kao",
+          "nueng",
+          27,
+          31,
+          2
+        ],
+        [
+          "kao",
+          "mint",
+          17,
+          43,
+          0
+        ],
+        [
+          "kla",
+          "tes",
+          22,
+          38,
+          0
+        ],
+        [
+          "kla",
+          "ay",
+          14,
+          46,
+          0
+        ],
+        [
+          "kla",
+          "ing",
+          46,
+          14,
+          0
+        ],
+        [
+          "kla",
+          "pi",
+          28,
+          32,
+          0
+        ],
+        [
+          "kla",
+          "nueng",
+          24,
+          35,
+          1
+        ],
+        [
+          "kla",
+          "mint",
+          32,
+          28,
+          0
+        ],
+        [
+          "tes",
+          "ay",
+          30,
+          28,
+          2
+        ],
+        [
+          "tes",
+          "ing",
+          31,
+          29,
+          0
+        ],
+        [
+          "tes",
+          "pi",
+          37,
+          22,
+          1
+        ],
+        [
+          "tes",
+          "nueng",
+          37,
+          22,
+          1
+        ],
+        [
+          "tes",
+          "mint",
+          51,
+          9,
+          0
+        ],
+        [
+          "ay",
+          "ing",
+          30,
+          29,
+          1
+        ],
+        [
+          "ay",
+          "pi",
+          21,
+          39,
+          0
+        ],
+        [
+          "ay",
+          "nueng",
+          28,
+          32,
+          0
+        ],
+        [
+          "ay",
+          "mint",
+          19,
+          41,
+          0
+        ],
+        [
+          "ing",
+          "pi",
+          25,
+          34,
+          1
+        ],
+        [
+          "ing",
+          "nueng",
+          40,
+          20,
+          0
+        ],
+        [
+          "ing",
+          "mint",
+          36,
+          24,
+          0
+        ],
+        [
+          "pi",
+          "nueng",
+          41,
+          19,
+          0
+        ],
+        [
+          "pi",
+          "mint",
+          29,
+          31,
+          0
+        ],
+        [
+          "nueng",
+          "mint",
+          23,
+          37,
+          0
+        ]
+      ],
+      "avgT": 13.479543650793552,
+      "draw": 19,
+      "ko": 1680,
+      "cyan": 799
+    },
+    "after": {
+      "games": 1680,
+      "roster": {
+        "kao": [
+          420,
+          193,
+          218,
+          9
+        ],
+        "kla": [
+          420,
+          213,
+          207,
+          0
+        ],
+        "tes": [
+          420,
+          213,
+          204,
+          3
+        ],
+        "ay": [
+          420,
+          182,
+          234,
+          4
+        ],
+        "ing": [
+          420,
+          212,
+          205,
+          3
+        ],
+        "pi": [
+          420,
+          217,
+          200,
+          3
+        ],
+        "nueng": [
+          420,
+          234,
+          186,
+          0
+        ],
+        "mint": [
+          420,
+          203,
+          213,
+          4
+        ]
+      },
+      "table": [
+        [
+          "kao",
+          "kla",
+          27,
+          33,
+          0
+        ],
+        [
+          "kao",
+          "tes",
+          44,
+          15,
+          1
+        ],
+        [
+          "kao",
+          "ay",
+          25,
+          32,
+          3
+        ],
+        [
+          "kao",
+          "ing",
+          21,
+          38,
+          1
+        ],
+        [
+          "kao",
+          "pi",
+          35,
+          24,
+          1
+        ],
+        [
+          "kao",
+          "nueng",
+          30,
+          30,
+          0
+        ],
+        [
+          "kao",
+          "mint",
+          11,
+          46,
+          3
+        ],
+        [
+          "kla",
+          "tes",
+          23,
+          37,
+          0
+        ],
+        [
+          "kla",
+          "ay",
+          23,
+          37,
+          0
+        ],
+        [
+          "kla",
+          "ing",
+          46,
+          14,
+          0
+        ],
+        [
+          "kla",
+          "pi",
+          28,
+          32,
+          0
+        ],
+        [
+          "kla",
+          "nueng",
+          16,
+          44,
+          0
+        ],
+        [
+          "kla",
+          "mint",
+          44,
+          16,
+          0
+        ],
+        [
+          "tes",
+          "ay",
+          32,
+          28,
+          0
+        ],
+        [
+          "tes",
+          "ing",
+          27,
+          33,
+          0
+        ],
+        [
+          "tes",
+          "pi",
+          39,
+          20,
+          1
+        ],
+        [
+          "tes",
+          "nueng",
+          34,
+          26,
+          0
+        ],
+        [
+          "tes",
+          "mint",
+          29,
+          30,
+          1
+        ],
+        [
+          "ay",
+          "ing",
+          29,
+          30,
+          1
+        ],
+        [
+          "ay",
+          "pi",
+          20,
+          40,
+          0
+        ],
+        [
+          "ay",
+          "nueng",
+          18,
+          42,
+          0
+        ],
+        [
+          "ay",
+          "mint",
+          18,
+          42,
+          0
+        ],
+        [
+          "ing",
+          "pi",
+          25,
+          34,
+          1
+        ],
+        [
+          "ing",
+          "nueng",
+          30,
+          30,
+          0
+        ],
+        [
+          "ing",
+          "mint",
+          42,
+          18,
+          0
+        ],
+        [
+          "pi",
+          "nueng",
+          34,
+          26,
+          0
+        ],
+        [
+          "pi",
+          "mint",
+          33,
+          27,
+          0
+        ],
+        [
+          "nueng",
+          "mint",
+          36,
+          24,
+          0
+        ]
+      ],
+      "avgT": 13.53091269841254,
+      "draw": 13,
+      "ko": 1680,
+      "cyan": 781
+    }
+  },
+  "team": {
+    "seed": "56200+i, both sides",
+    "before": {
+      "games": 420,
+      "roster": {
+        "kao": [
+          210,
+          102,
+          108,
+          0
+        ],
+        "kla": [
+          210,
+          115,
+          95,
+          0
+        ],
+        "tes": [
+          210,
+          102,
+          108,
+          0
+        ],
+        "ay": [
+          210,
+          106,
+          104,
+          0
+        ],
+        "ing": [
+          210,
+          123,
+          87,
+          0
+        ],
+        "pi": [
+          210,
+          97,
+          113,
+          0
+        ],
+        "nueng": [
+          210,
+          93,
+          117,
+          0
+        ],
+        "mint": [
+          210,
+          102,
+          108,
+          0
+        ]
+      },
+      "table": [],
+      "avgT": 13.730456349206227,
+      "draw": 0,
+      "ko": 420,
+      "cyan": 219
+    },
+    "after": {
+      "games": 420,
+      "roster": {
+        "kao": [
+          210,
+          102,
+          108,
+          0
+        ],
+        "kla": [
+          210,
+          114,
+          96,
+          0
+        ],
+        "tes": [
+          210,
+          107,
+          103,
+          0
+        ],
+        "ay": [
+          210,
+          101,
+          109,
+          0
+        ],
+        "ing": [
+          210,
+          121,
+          89,
+          0
+        ],
+        "pi": [
+          210,
+          101,
+          109,
+          0
+        ],
+        "nueng": [
+          210,
+          91,
+          119,
+          0
+        ],
+        "mint": [
+          210,
+          103,
+          107,
+          0
+        ]
+      },
+      "table": [],
+      "avgT": 13.845198412698272,
+      "draw": 0,
+      "ko": 420,
+      "cyan": 213
+    },
+    "qa": {
+      "profileSwitch": true,
+      "wallBodies": true,
+      "wallProjectiles": true,
+      "ultimateImmutable": true,
+      "lunge": true,
+      "cling": true,
+      "reel": true,
+      "loveFields": [
+        4,
+        5
+      ]
+    },
+    "quiz": {
+      "roster": true,
+      "profile": true,
+      "impact": true,
+      "dodge": true,
+      "noFriendlyFire": true,
+      "singleHit": true,
+      "koCancel": true,
+      "threeSheets": true,
+      "resetLaunch": true
+    },
+    "mint": {
+      "roster": true,
+      "hitOnce": true,
+      "dodge": true,
+      "combo": true,
+      "stun": true,
+      "enemyWall": true,
+      "allyWall": true,
+      "KO": true,
+      "reset": true
+    },
+    "newQa": {
+      "castGuard": true,
+      "castDirectUnchanged": true,
+      "rangeBands": true,
+      "ordinaryBite": true,
+      "counterBite": true,
+      "thirdPartyGuard": true,
+      "guardEnds": true,
+      "modeIsolation": true
+    }
+  }
+}

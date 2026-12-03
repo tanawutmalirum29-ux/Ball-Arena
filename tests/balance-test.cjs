@@ -6,7 +6,7 @@ const game=fs.readFileSync(path.join(__dirname,'../game/js/game.js'),'utf8');
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}});
 function setup(code,config=''){
  const end="requestAnimationFrame(frame);\n})();";
- const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
+ const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
  if(ex===code)throw Error("Instrumentation anchor");
  const els=new Map();function el(){return {getAttribute(){return null},style:{},dataset:{},classList:{toggle(){}},append(){},addEventListener(){},getContext(){return ctx},complete:true,naturalWidth:200,naturalHeight:200,width:1080,height:1920,src:"data:audio/wav;base64,AA",play(){return Promise.resolve()}}}
  const doc={body:el(),getElementById(id){if(!els.has(id))els.set(id,el());return els.get(id)},createElement:el,addEventListener(){},activeElement:null};
@@ -24,8 +24,8 @@ function run(t,n,seed,team=false){
 }
 function checks(t){
  Object.assign(t.settings,{mode:"2v2",a1:"kla",a2:"kao",b1:"tes",b2:"ay",seed:42});t.reset();t.start();
- assert(t.classes.ay.damage===7&&t.classes.tes.sharkDamage===23.5&&t.LOVE.dps===6&&t.ASSEMBLY.cooldown===8.25,"team profile");
- t.settings.mode="1v1";t.reset();assert(t.classes.ay.damage===7.65&&t.classes.tes.sharkDamage===22&&t.LOVE.dps===6.2&&t.ASSEMBLY.cooldown===7.5,"solo profile");
+ assert(t.classes.ay.damage===7&&t.classes.tes.sharkDamage===24&&t.LOVE.dps===5.9&&t.ASSEMBLY.cooldown===8.65,"team profile");
+ t.settings.mode="1v1";t.reset();assert(t.classes.ay.damage===7.65&&t.classes.tes.sharkDamage===21.9&&t.LOVE.dps===6.15&&t.ASSEMBLY.cooldown===7.5,"solo profile");
  t.classes.ay.damage=999;t.reset();assert(t.classes.ay.damage===7.65,"fresh defaults");
  t.settings.mode="2v2";t.reset();t.start();assert(t.classes.ay.damage===7&&t.LOVE.aimEvery===4,"switch back");
  const [kla,ally,enemy,ay]=t.state.balls;const x=t.arena.x+280,y=t.arena.y+280;
@@ -78,4 +78,15 @@ function mintChecks(t,assert){
  [b,ally,e,e2]=ready();b.stickComboCool=0;t.updateStick(1/120,t.state.balls);b.hp=0;t.updateStick(1/120,t.state.balls);assert(!b.stickSwing&&!b.stickCombo,"KO clears");
  t.prepareRestart();assert(t.state.balls.every(b=>!b.stickSwing&&!b.stickCombo),"reset clears");return {roster:true,hitOnce:true,dodge:true,combo:true,stun:true,enemyWall:true,allyWall:true,KO:true,reset:true};
 }
-const qa=checks(setup(game,config));const newQa=newChecks(setup(game,config),assert);const mint=mintChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,solo:run(setup(game,config),30,38100),team:run(setup(game,config),1,39100,true)},null,2));
+
+function balance19Checks(t,assert){
+ const near=(a,b)=>Math.abs(a-b)<1e-8;
+ Object.assign(t.settings,{mode:"1v1",a1:"kla",b1:"ay",practice:true,seed:53001});t.reset();t.start();let [k,a]=t.state.balls;
+ k.cast={};t.hit(a,k,10,"love");assert(near(k.taken,6.5),"cast periodic damage");t.hit(a,k,10,"hit");assert(near(k.taken,16.5),"direct damage unchanged");k.cast=null;t.hit(a,k,10,"love");assert(near(k.taken,26.5),"cast guard ends");
+ t.settings.a1="mint";t.reset();assert(t.approachDirection(t.classes.mint,100)===-.8&&t.approachDirection(t.classes.mint,100,-1)===.25&&t.approachDirection(t.classes.mint,120)===.25&&t.approachDirection(t.classes.mint,150)===1,"stick range bands");assert(t.approachDirection(t.classes.kao,100)===1,"other melee unchanged");
+ t.settings.a1="kao";t.settings.b1="tes";t.reset();t.start();let [kao,tes]=t.state.balls;t.biteOnce(kao,tes);assert(near(tes.taken,4.75),"ordinary bite");t.biteOnce(kao,tes,t.REEL.counterBiteFactor);assert(near(tes.taken,4.75+4.655),"counter bite factor");
+ Object.assign(t.settings,{mode:"2v2",a1:"tes",a2:"mint",b1:"kao",b2:"nueng"});t.reset();t.start();let [v,ally,grabbed,outside]=t.state.balls;
+ t.state.reels.push({owner:v.id,target:grabbed.id});t.hit(outside,v,10,"hit");assert(near(v.taken,8.5),"third-party reduction");t.hit(grabbed,v,10,"bite");assert(near(v.taken,18.5),"grabbed counter not reduced");t.hit(outside,v,10,"love");assert(near(v.taken,28.5),"dot not reduced");t.state.reels.length=0;t.hit(outside,v,10,"hit");assert(near(v.taken,38.5),"guard ends");
+ assert(t.approachDirection(t.classes.mint,100)===1&&t.REEL.counterBiteFactor===1&&t.ULT.dotDamageFactor===1,"team mode profile");return {castGuard:true,castDirectUnchanged:true,rangeBands:true,ordinaryBite:true,counterBite:true,thirdPartyGuard:true,guardEnds:true,modeIsolation:true};
+}
+const qa=checks(setup(game,config));const newQa=newChecks(setup(game,config),assert);const mint=mintChecks(setup(game,config),assert);const balance19=balance19Checks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,balance19,solo:run(setup(game,config),30,55200),team:run(setup(game,config),1,56200,true)},null,2));
