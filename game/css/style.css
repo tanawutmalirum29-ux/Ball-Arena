@@ -1,7 +1,111 @@
-:root{color-scheme:dark;--bg:#0b111d;--panel:#131d2c;--line:#29384d;--muted:#9aaec5;--blue:#43c5ff;--red:#ff697d;font-family:system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eff6ff}button,select,input{font:inherit}#app{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100dvh;gap:12px;padding:12px}#stage{min-width:0;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}canvas{display:block;max-width:100%;max-height:calc(100dvh - 24px);width:auto;height:auto;object-fit:contain;border-radius:14px;box-shadow:0 10px 60px #0006;background:#0c1421}#ui{min-width:0;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;scrollbar-width:thin}.eyebrow{font-size:10px;letter-spacing:2px;color:#91b7d8;font-weight:800}h1{margin:4px 0 2px;font-size:24px;letter-spacing:-1px}p{font-size:12px;color:var(--muted);margin:4px 0 14px;line-height:1.6}fieldset{border:0;border-top:1px solid var(--line);padding:13px 0 6px;margin:0;min-width:0}legend{font-size:12px;font-weight:750;padding:0 8px 0 0;color:#a9c3dd}label.control{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:12px;color:#d3e1ef}select,input[type=number],button{min-height:41px;width:100%;border:1px solid #36495e;border-radius:9px;background:#0c1524;color:#f2f7ff;padding:8px 10px}input[type=checkbox]{width:20px;height:20px;accent-color:#38bdf8}label.toggle{flex-direction:row;align-items:center;justify-content:space-between}button{cursor:pointer;font-weight:700;margin-bottom:7px;background:#21314a}button[data-id=start]{background:#b8efff;color:#0a2130;border-color:#b8efff}button:disabled,select:disabled,input:disabled{opacity:.42;cursor:not-allowed}.status{font-size:12px;color:#b7cde1;padding:6px 0;overflow-wrap:anywhere}.blue legend{color:var(--blue)}.red legend{color:var(--red)}.foot{font-size:10px;color:var(--muted);line-height:1.6}body.studio-hosted #ui{display:none!important}body.studio-hosted #app{display:flex;padding:0;height:100dvh;min-height:0;justify-content:center;align-items:center;overflow:hidden}body.studio-hosted #stage{width:100%;height:100%}body.studio-hosted canvas{max-width:100%;max-height:100%;border-radius:0;box-shadow:none} @media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,55fr) minmax(0,45fr);padding:8px;gap:8px;height:100dvh;min-height:0;overflow:hidden}#stage{height:100%;min-height:0}canvas{max-height:100%;max-width:100%}#ui{max-height:none;min-height:0;padding:14px;overflow-y:auto}body.studio-hosted #stage{height:100%}}@media(max-width:800px) and (orientation:landscape){body:not(.studio-hosted) #app{grid-template-columns:minmax(0,1fr) minmax(220px,36%);grid-template-rows:minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-@media(orientation:landscape){body:not(.studio-hosted) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,65fr) minmax(0,35fr);height:100dvh;min-height:0;overflow:hidden}body:not(.studio-hosted) #stage{height:100%}body:not(.studio-hosted) canvas{max-height:100%;max-width:100%}body:not(.studio-hosted) #ui{min-height:0;max-height:none;overflow-y:auto}body:not(.studio-hosted) #controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}body:not(.studio-hosted) #ui>h1,body:not(.studio-hosted) #ui>p,body:not(.studio-hosted) #ui>.eyebrow{display:none}}
-
-#unlock-audio{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:auto;max-width:95%;margin:0;}
-
-/* Compact portrait beside each native roster select; hosted controls retain SDK schema. */
-#controls .character-picker{display:flex;align-items:center;gap:8px;min-width:0}#controls .character-picker select{flex:1;min-width:0;width:0}#controls .character-preview{width:36px;height:36px;flex:0 0 36px;border-radius:50%;box-shadow:none;background:transparent;max-height:none;object-fit:contain}
+:root {
+  color-scheme: dark;
+  --page: #0c1419;
+  --panel: #16232a;
+  --line: #35454b;
+  --ink: #edf4ea;
+  --muted: #afc0be;
+  --lime: #d0f78b;
+  --cyan: #60dbe0;
+  --coral: #ff9083;
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; color: var(--ink); background: var(--page) }
+button, select, input { font: inherit }
+button, summary, select, input[type=checkbox] { cursor: pointer }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--lime); outline-offset: 3px;
+}
+.masthead {
+  min-height: 68px; display: flex; align-items: center; justify-content: space-between;
+  padding: 10px clamp(16px,3vw,48px); border-bottom: 1px solid var(--line); background: #131e23;
+}
+.brand { display: flex; align-items: center; gap: 9px }
+.brand h1 { margin: 0; display: flex }
+.brand img { display: block; object-fit: contain }
+.edition { color: #cdd8d3; font: 650 12px/1.4 ui-monospace, monospace }
+.edition span { color: #82958d; padding: 0 4px }
+.edition b { margin-left: 12px; padding-left: 14px; border-left: 1px solid var(--line); color: var(--lime) }
+#app {
+  display: grid; grid-template-columns: minmax(0,1fr) clamp(290px,27vw,360px); gap: clamp(14px,1.8vw,28px);
+  width: min(1560px,100%); margin: 0 auto; padding: clamp(12px,1.8vw,26px) clamp(16px,3vw,48px);
+  height: calc(100dvh - 68px); min-height: 570px;
+}
+#stage {
+  position: relative; isolation: isolate; display: grid; place-items: center; overflow: hidden;
+  min-width: 0; min-height: 0; background: #101b20; border: 1px solid #35474b; border-radius: 14px;
+}
+#stage::before {
+  content: ''; position: absolute; z-index: -1; inset: 0;
+  background: repeating-linear-gradient(116deg, transparent 0 18px,#adc6bc05 18px 19px),
+    radial-gradient(ellipse at 0% 10%,#294040 0%,transparent 54%), radial-gradient(ellipse at 100% 100%,#2d3639,transparent 55%);
+}
+#game { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain }
+#unlock-audio {
+  position: absolute; right: 12px; bottom: 12px; z-index: 1; border: 1px solid #63767a;
+  background: #18282af2; border-radius: 20px; color: #ebf3ec; padding: 5px 13px; font-size: 12px;
+}
+#ui { overflow-y: auto; min-width: 0; scrollbar-width: thin; scrollbar-color: #526066 transparent }
+#controls, .foot { background: var(--panel); border: 1px solid var(--line) }
+#controls { padding: 18px; border-radius: 14px 14px 0 0; border-bottom: 0 }
+.foot { border-top: 0; border-radius: 0 0 14px 14px; padding: 4px 18px 16px; font-size: 11px; color: var(--muted) }
+.foot span { padding: 0 5px }
+kbd { font: 11px ui-monospace,monospace; color: #e0e8dc; border: 1px solid #536467; border-radius: 4px; padding: 1px 5px }
+fieldset { border: 0; min-width: 0; margin: 0 0 16px; padding: 0 }
+legend { margin-bottom: 12px; padding: 0; font-weight: 750; font-size: 16px }
+fieldset.cyan, fieldset.coral { padding: 10px 12px 2px; border-radius: 8px; border: 1px solid var(--line); border-left: 3px solid var(--cyan) }
+fieldset.coral { border-left-color: var(--coral) }
+.cyan legend, .coral legend { margin: 0; padding: 0 6px; font-size: 13px; color: var(--cyan) }
+.coral legend { color: var(--coral) }
+.battle legend { font-size: 19px }
+.battle-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px }
+button, select, input[type=number] {
+  max-width: 100%; min-height: 39px; border: 1px solid #40545a; border-radius: 6px;
+  background: #101b20; color: var(--ink); padding: 7px 10px;
+}
+button { font-weight: 650; font-size: 13px }
+button:hover:enabled, select:hover:enabled { border-color: #83948c }
+button[data-id=start] { color: #192718; background: var(--lime); border-color: var(--lime) }
+button[data-id=start]::before { content: ''; display: inline-block; margin-right: 8px; border: 5px solid transparent; border-right: 0; border-left: 7px solid currentColor }
+button[data-id=pause] { background: #293a40 }
+button:disabled, input:disabled, select:disabled { opacity: .48; cursor: not-allowed }
+details { margin: 12px 0 0; color: var(--muted); font-size: 12px }
+details summary { width: fit-content; padding: 4px 0 }
+details[open] summary { margin-bottom: 8px }
+.tabs { display: flex; margin: 16px 0 20px; gap: 3px; padding: 3px; background: #0e191e; border: 1px solid #34454a; border-radius: 9px }
+.tabs button { flex: 1; padding: 5px 2px; color: var(--muted); min-height: 32px; border: 0; background: none }
+.tabs button[aria-selected=true] { background: #34464a; color: #f3f7e9 }
+.control { display: flex; flex-direction: column; gap: 5px; margin: 0 0 11px; font-size: 12px; color: #cadad7 }
+.control input[type=number], .control select { width: 100%; font-size: 13px }
+.control.toggle { min-height: 33px; flex-direction: row; align-items: center; justify-content: space-between }
+.control input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--lime) }
+.character-picker { display: flex; align-items: center; gap: 9px; min-width: 0 }
+.character-picker select { flex: 1; min-width: 0 }
+.character-preview { width: 33px; height: 33px; border-radius: 50%; background: #19292b }
+.status { font-size: 12px; padding: 5px 0; color: var(--muted); overflow-wrap: anywhere }
+.studio-hosted .masthead, .studio-hosted #ui { display: none }
+.studio-hosted #app { display: block; max-width: none; width: 100%; height: 100dvh; min-height: 0; padding: 0 }
+.studio-hosted #stage { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; background: #0b1318 }
+.studio-hosted #stage::before { display: none }
+@media (max-width: 859px) and (orientation:portrait) {
+  .masthead { min-height: 54px; padding-inline: 14px }
+  .brand { gap: 4px }
+  .brand > img { width: 36px; height: 29px }
+  .brand h1 img { width: 132px; height: 18px }
+  .edition { font-size: 10px; white-space: nowrap }
+  .edition .genre { display: none }
+  .edition b { margin-left: 4px; padding-left: 6px }
+  #app { grid-template-columns: 1fr; height: auto; min-height: 0; padding: 10px; gap: 12px }
+  #stage { height: min(72dvh,740px); min-height: 290px }
+  #ui { overflow: visible }
+  .studio-hosted #app { height: 100dvh }
+}
+@media (orientation:landscape) and (max-height:650px) {
+  .masthead { min-height: 44px; padding-block: 4px }
+  .brand > img { height: 31px; width: 42px }
+  #app { min-height: 0; height: calc(100dvh - 44px); padding: 8px 12px; gap: 10px; grid-template-columns: minmax(0,1fr) minmax(245px,32%) }
+  #controls { padding: 12px }
+  .studio-hosted #app { height: 100dvh }
+}

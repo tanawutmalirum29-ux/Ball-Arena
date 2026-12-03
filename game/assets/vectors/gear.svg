@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="384" viewBox="0 0 512 384" stroke-linecap="round" stroke-linejoin="round">
+  <title>Fighter gear and skill insignia</title>
+  <defs>
+    <linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#fff3ab"/><stop offset=".42" stop-color="#ffbd50"/><stop offset="1" stop-color="#c46934"/></linearGradient>
+    <linearGradient id="steel" x2=".25" y2="1"><stop stop-color="#fffde7"/><stop offset=".38" stop-color="#c6ecf1"/><stop offset="1" stop-color="#58869e"/></linearGradient>
+    <linearGradient id="violet" x2=".5" y2="1"><stop stop-color="#e4c8ff"/><stop offset=".6" stop-color="#9778df"/><stop offset="1" stop-color="#604795"/></linearGradient>
+    <linearGradient id="wood" x2=".2" y2="1"><stop stop-color="#ffc989"/><stop offset=".48" stop-color="#c18853"/><stop offset="1" stop-color="#805139"/></linearGradient>
+    <linearGradient id="aqua" x2=".6" y2="1"><stop stop-color="#bcfff9"/><stop offset=".4" stop-color="#58e0df"/><stop offset="1" stop-color="#23799b"/></linearGradient>
+    <g id="note" stroke="#192738" stroke-width="5">
+      <path fill="currentColor" d="M52 80V27l10-6c13 12 33 10 34 30 0 8-3 15-8 21 0-14-8-17-20-20v41c0 15-16 23-29 19-17-5-16-22-3-29 5-3 10-4 16-3z"/>
+      <path fill="none" stroke="#fff6cc" stroke-width="4" d="M59 73V34m8-3c6 5 14 6 18 10M37 91l7-4"/>
+    </g>
+  </defs>
+  <!-- Each piece occupies one 128 × 128 cell. Weapon handles point from left to right. -->
+  <g id="rider-glove" stroke="#4c392e" stroke-width="4">
+    <path fill="url(#wood)" d="m4 51 39-3 17 27-20 7-36-4z"/>
+    <path fill="#344558" d="m36 44 27-5 13 38-26 12-9-7z"/>
+    <path fill="url(#gold)" d="m55 44 11-11 31 1 15 9 9 15-2 17-14 10-28 3-11-8-15-1-7-12 4-11 11-3z"/>
+    <path fill="none" stroke="#975f3b" d="m74 45 6 13 11-3-5-13m14 1 6 12 8-3M60 70l9-7 13 5 8-5"/>
+    <path fill="none" stroke="#fff1b1" d="m64 43 8-6 17 1m-45 12 4 14"/>
+  </g>
+  <g id="drafting-pencil" transform="translate(128)" stroke="#302e42" stroke-width="4">
+    <path fill="url(#violet)" d="M8 51h68l12 12-12 14H8q-7-12 0-26z"/>
+    <path fill="#e5cef4" d="M15 51h58v7H15z" stroke="none"/>
+    <path fill="url(#steel)" d="M67 49h20l13 6v18l-13 6H67z"/>
+    <path fill="url(#wood)" d="m95 54 23 9v3l-23 9z"/><path fill="#4f4160" d="m113 61 11 3-11 5z"/>
+    <path fill="none" stroke="#65798a" d="M75 55v17m9-16v15"/><path stroke="#6b5298" d="M14 69h46"/>
+  </g>
+  <g id="fishing-rod" transform="translate(256)" fill="none">
+    <path stroke="#152a36" stroke-width="10" d="M8 95Q42 64 105 20"/>
+    <path stroke="url(#wood)" stroke-width="6" d="M8 95Q45 62 105 20"/>
+    <path stroke="#a2edf1" stroke-width="2.5" d="m99 25 15-6 1 37q3 9 8 1"/>
+    <path stroke="#3d5766" stroke-width="10" d="m14 91 21-18"/>
+    <circle cx="43" cy="81" r="12" fill="url(#aqua)" stroke="#263546" stroke-width="4"/>
+    <circle cx="43" cy="81" r="5" stroke="#416771" stroke-width="3"/>
+    <path stroke="#d4fcf1" stroke-width="4" d="m56 56 4 4m12-17 3 3m10-13 2 3"/>
+  </g>
+  <g id="chalk" transform="translate(384)" stroke="#415350" stroke-width="3">
+    <path fill="#458579" d="m8 49 38-4 15 9v19l-13 9-40-5z"/>
+    <path fill="#b7d2c0" d="m43 46 13 1 10 8v20l-11 5-12 1z"/>
+    <path fill="#faf4d7" d="m61 50 50 1 9 7-3 16-55 3z"/>
+    <path fill="none" stroke="#c0c6b1" d="m68 70 39-2 6 3m-4-14 3 5m-97-5 19-2"/>
+    <path fill="#fffce8" stroke="none" d="m67 53 38 1-5 4-33 1z"/>
+  </g>
+  <g id="ranat-mallet" transform="translate(0 128)" stroke="#533728" stroke-width="3">
+    <path fill="url(#wood)" d="m7 60 75-2 13 5-10 7-78-2z"/>
+    <path fill="url(#gold)" d="M77 43q15-12 33 1l7 13-1 16-12 13-18-1-12-12-1-17z"/>
+    <path fill="none" stroke="#ad6736" d="M81 47q-5 19 3 31m8-36q-6 20 1 41m8-40q-6 22 1 37"/>
+    <path fill="none" stroke="#ffedb7" d="m80 50 12-7 8 1M12 62h56"/>
+  </g>
+  <g id="hook" transform="translate(128 128)" stroke="#233848" stroke-width="4">
+    <path fill="url(#steel)" d="m25 49 59 1c21 0 29 18 21 35-7 16-30 22-45 9L49 81l-7 5 5-27 19 15-8 2c8 13 27 17 35 4 7-12-2-20-12-20H25z"/>
+    <circle cx="22" cy="54" r="9" fill="#74cfd6"/><circle cx="22" cy="54" r="3" fill="#1e4351" stroke="none"/>
+    <path fill="none" stroke="#f6ffff" stroke-width="3" d="M38 54h45m16 27q-2 7-8 10"/>
+  </g>
+  <use xlink:href="#note" transform="translate(256 128)" color="#72cfed"/>
+  <use xlink:href="#note" transform="translate(384 128)" color="#ffc276"/>
+  <g id="prism-bolt" transform="translate(0 256)" stroke="#4e3f6f" stroke-width="3">
+    <path fill="url(#violet)" d="m7 62 47-19 44 6 24 16-25 16-52 3z"/><path fill="#efe0ff" stroke="none" d="m17 62 42-13 33 3 18 10-62 2z"/>
+    <path fill="none" stroke="#715798" d="m49 64 10-15m-9 18 39 9"/>
+  </g>
+  <g id="immortal-core" transform="translate(128 256)">
+    <path fill="#11292e" stroke="#96e6bd" stroke-width="3" d="m64 8 37 13 17 43-21 38-33 16-36-16L9 64l18-42z"/>
+    <path fill="none" stroke="#437577" stroke-width="3" d="m22 62 13-30 29-11 30 12 11 29m-70 30 29 13 27-12"/>
+    <path fill="none" stroke="url(#aqua)" stroke-width="10" d="M64 64c-10-15-24-22-32-10-13 18 7 39 24 21l16-20c17-18 37 3 24 21-8 12-22 5-32-12z"/>
+  </g>
+  <g id="heart" transform="translate(256 256)">
+    <path fill="#e76899" stroke="#632f58" stroke-width="6" d="M64 108 24 69C-1 43 24 13 48 24l16 12 15-12c28-12 49 18 26 45z"/>
+    <path fill="#ffb5c5" d="M23 50c-3-15 11-23 22-17l4 5c-10-2-18 2-21 13z"/>
+    <path fill="#ffe7cf" d="m78 48 4-11 4 11 10 4-10 4-4 10-4-10-10-4z"/>
+  </g>
+  <g id="impact-star" transform="translate(384 256)">
+    <path fill="#ffc575" d="m63 5 8 38 24-16-10 26 38 9-39 10 14 26-27-14-8 40-8-39-25 18 12-30-39-8 38-11-12-23 25 13z"/>
+    <path fill="#fff5d1" d="m63 31 6 25 25 8-25 6-6 27-6-28-25-5 25-7z"/>
+  </g>
+</svg>

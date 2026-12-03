@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="532" height="68" viewBox="0 0 266 34">
+  <title>Ball Arena</title>
+  <defs>
+    <path id="b" fill-rule="evenodd" d="M0 0h19l5 5v7l-4 3 4 3v8l-6 5H0zm7 6v6h9l2-2V8l-2-2zm0 12v7h10l2-2v-3l-2-2z"/>
+    <path id="a" fill-rule="evenodd" d="m0 31 9-31h12l8 31h-8l-1.5-6h-10l-1.7 6zm11-13h7l-3-12h-.6z"/>
+    <path id="l" d="M0 0h8v24h14v7H0z"/>
+    <path id="r" fill-rule="evenodd" d="M0 0h19l6 6v10l-6 4 7 11h-9l-7-10H8v10H0zm8 7v8h8l2-2V9l-2-2z"/>
+    <path id="e" d="M0 0h23v7H8v5h13v6H8v6h16v7H0z"/>
+    <path id="n" d="M0 0h8l10 17V0h7v31h-8L7 14v17H0z"/>
+  </defs>
+  <g transform="translate(9 1) skewX(-12)" fill="#f1f6ed">
+    <use xlink:href="#b"/><use xlink:href="#a" x="27"/><use xlink:href="#l" x="59"/><use xlink:href="#l" x="84"/>
+    <use xlink:href="#a" x="116"/><use xlink:href="#r" x="148"/><use xlink:href="#e" x="177"/><use xlink:href="#n" x="204"/><use xlink:href="#a" x="232"/>
+  </g>
+</svg>

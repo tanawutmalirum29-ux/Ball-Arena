@@ -1,7 +1,29 @@
 <!doctype html>
 <html lang="th">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ball Arena — SimVerse</title>
-<link rel="stylesheet" href="css/style.css"></head><body><main id="app"><section id="stage"><canvas id="game" width="1080" height="1920" aria-label="Ball Arena battle canvas"></canvas><button id="unlock-audio" type="button">เปิดเสียงสด</button><audio id="live-audio" playsinline></audio></section><aside id="ui"><div class="eyebrow">SIMVERSE / AUTO BATTLE</div><h1>Ball Arena</h1><p>เลือกเพื่อนลงสนาม · เก้า / กล้า / เทส / อาย / ผอ. อิงฟ้า / พี / ครูหนึ่ง / ครูมิ้นท์ / ครูศิรัต / อมตะ • v2.2.21</p><div id="controls"></div><div class="foot">SDK v7 · Canvas HUD · ไม่ใช้ทรัพยากรภายนอก<br>Space: เริ่ม / พัก · R: รีเซ็ต</div></aside></main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c1419">
+  <title>Ball Arena — SimVerse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23cefa7e'/%3E%3Cpath d='M5 10q10 4 22-2M4 20q14-2 21 5M13 3q10 9 6 26' fill='none' stroke='%2315242b' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><img id="art-orbit" src="assets/vectors/orbit.svg" width="52" height="40" alt=""><h1><img id="art-wordmark" src="assets/vectors/wordmark.svg" width="184" height="24" alt="Ball Arena"></h1></div>
+    <div class="edition">SimVerse <span class="genre">/ Auto Battle</span> <b>v2.3.0</b></div>
+  </header>
+  <main id="app">
+    <section id="stage" aria-label="สนามแข่งขัน">
+      <canvas id="game" width="1080" height="1920" aria-label="Ball Arena battle canvas"></canvas>
+      <button id="unlock-audio" type="button">เปิดเสียงสด</button>
+      <audio id="live-audio" playsinline></audio>
+    </section>
+    <aside id="ui" aria-label="แผงควบคุมเกม">
+      <div id="controls"></div>
+      <div class="foot"><kbd>Space</kbd> เริ่ม / พัก <span>·</span> <kbd>R</kbd> รีเซ็ต</div>
+    </aside>
+  </main>
 <div id="game-assets" hidden>
 <img id="asset-ayFace" src="assets/images/characters/ay.jpg" alt="">
 <img id="asset-loveSign" src="assets/images/skills/love-tes.jpg" alt="">
@@ -19,6 +41,11 @@
 <img id="asset-mintFace" src="assets/images/characters/mint.png" alt="">
 <img id="asset-mintStick" src="assets/images/skills/mint-stick.png" alt="">
 <img id="asset-siratFace" src="assets/images/characters/sirat.jpg" alt="">
+<img id="art-court" src="assets/vectors/court.svg" alt="">
+<img id="art-rim" src="assets/vectors/rim.svg" alt="">
+<img id="art-gear" src="assets/vectors/gear.svg" alt="">
+<img id="art-furniture" src="assets/vectors/furniture.svg" alt="">
+<audio id="asset-theme" src="assets/audio/orbit-rally.flac" preload="none"></audio>
 <audio id="asset-r15" src="assets/audio/r15.wav" preload="none"></audio>
 </div>
-<script src="js/action-audio.js"></script><script src="js/balance.js"></script><script src="js/game.js"></script></body></html>
+<script src="js/presentation.js"></script><script src="js/soundtrack.js"></script><script src="js/action-audio.js"></script><script src="js/balance.js"></script><script src="js/game.js"></script></body></html>

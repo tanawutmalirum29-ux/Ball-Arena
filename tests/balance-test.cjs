@@ -1,6 +1,6 @@
 // Run: node tests/balance-test.cjs
 const fs=require('node:fs'),path=require('node:path');
-const config=fs.readFileSync(path.join(__dirname,'../game/js/balance.js'),'utf8');
+const config=['presentation.js','balance.js'].map(file=>fs.readFileSync(path.join(__dirname,'../game/js',file),'utf8')).join('\n');
 const game=fs.readFileSync(path.join(__dirname,'../game/js/game.js'),'utf8');
 
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}});
@@ -8,7 +8,7 @@ function setup(code,config=''){
  const end="requestAnimationFrame(frame);\n})();";
  const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get MUSIC(){return MUSIC},updateMusic,musicStrike,drawIntro,drawEnd,drawPortrait,dims,paintRosterPreview,get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
  if(ex===code)throw Error("Instrumentation anchor");
- const els=new Map();function el(){return {getAttribute(){return null},style:{},dataset:{},classList:{toggle(){}},append(){},addEventListener(){},getContext(){return ctx},complete:true,naturalWidth:200,naturalHeight:200,width:1080,height:1920,src:"data:audio/wav;base64,AA",play(){return Promise.resolve()}}}
+ const els=new Map();function el(){return {setAttribute(){},getAttribute(){return null},style:{},dataset:{},classList:{toggle(){}},append(){},addEventListener(){},getContext(){return ctx},complete:true,naturalWidth:200,naturalHeight:200,width:1080,height:1920,src:"data:audio/wav;base64,AA",play(){return Promise.resolve()}}}
  const doc={body:el(),getElementById(id){if(!els.has(id))els.set(id,el());return els.get(id)},createElement:el,addEventListener(){},activeElement:null};
  let t;Function("window","document","requestAnimationFrame","returnTest",config+"\n"+ex)({},doc,()=>{},v=>t=v);
  Object.assign(t.settings,{autoSeed:false,intro:false,effects:false,showDamage:false,showTrails:false,practice:false,timeLimit:60,assist:.65,pressure:true});return t;
