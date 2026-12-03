@@ -6,20 +6,20 @@ const game=fs.readFileSync(path.join(__dirname,'../game/js/game.js'),'utf8');
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}});
 function setup(code,config=''){
  const end="requestAnimationFrame(frame);\n})();";
- const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
+ const ex=code.replace(end,"returnTest({get state(){return state},settings,reset,start,step,get arena(){return arena},get classes(){return classes},get LOVE(){return LOVE},get ASSEMBLY(){return ASSEMBLY},get LUNGE(){return LUNGE},get ULT(){return ULT},get QUIZ(){return QUIZ},get STICK(){return STICK},get MUSIC(){return MUSIC},updateMusic,musicStrike,drawIntro,drawEnd,drawPortrait,dims,paintRosterPreview,get REEL(){return REEL},hit,biteOnce,approachDirection,updateStick,beginStick,stickTip,stickInRange,updateQuiz,draw,drawBall,teamHUD,prepareRestart,launch,controls,firstWall,segmentBlocked,moveBall,blockProjectile,wallDamage,startLunge,startCling,startReel,advanceLunge,updateBikes,updateLove});\n})();");
  if(ex===code)throw Error("Instrumentation anchor");
  const els=new Map();function el(){return {getAttribute(){return null},style:{},dataset:{},classList:{toggle(){}},append(){},addEventListener(){},getContext(){return ctx},complete:true,naturalWidth:200,naturalHeight:200,width:1080,height:1920,src:"data:audio/wav;base64,AA",play(){return Promise.resolve()}}}
  const doc={body:el(),getElementById(id){if(!els.has(id))els.set(id,el());return els.get(id)},createElement:el,addEventListener(){},activeElement:null};
  let t;Function("window","document","requestAnimationFrame","returnTest",config+"\n"+ex)({},doc,()=>{},v=>t=v);
  Object.assign(t.settings,{autoSeed:false,intro:false,effects:false,showDamage:false,showTrails:false,practice:false,timeLimit:60,assist:.65,pressure:true});return t;
 }
-const keys=["kao","kla","tes","ay","ing","pi","nueng","mint"],pairs=[];for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)pairs.push([keys[i],keys[j]]);
+const keys=["kao","kla","tes","ay","ing","pi","nueng","mint","sirat"],pairs=[];for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)pairs.push([keys[i],keys[j]]);
 const assert=(v,m)=>{if(!v)throw Error("FAIL "+m)};
 function run(t,n,seed,team=false){
  const roster=Object.fromEntries(keys.map(k=>[k,[0,0,0,0]])),table=[];let dur=0,draw=0,ko=0,cyan=0,games=0;
  function game(a,b,s){Object.assign(t.settings,{mode:a.length===1?"1v1":"2v2",a1:a[0],a2:a[1]||"kao",b1:b[0],b2:b[1]||"kla",seed:s});t.reset();t.start();for(let k=0;k<7300&&t.state.phase!=="end";k++)t.step(1/120);const q=t.state;assert(q.phase==="end"&&q.balls.every(x=>Number.isFinite(x.hp)&&Number.isFinite(x.damage)&&Number.isFinite(x.x)&&Number.isFinite(x.y)),"valid match "+s);for(const b of q.balls){const z=roster[b.key];z[0]++;z[q.winner===null?3:q.winner===b.team?1:2]++}dur+=q.elapsed;draw+=Number(q.winner===null);ko+=Number(q.reason==="KNOCKOUT");cyan+=Number(q.winner===0);games++;return q.winner;}
  if(!team){for(const [a,b] of pairs){let w=0,l=0,d=0;for(let j=0;j<n;j++)for(let side=0;side<2;side++){const q=game(side?[b]:[a],side?[a]:[b],seed+j);q===null?d++:q===side?w++:l++;}table.push([a,b,w,l,d]);}}
- else{const plans=[];for(let i=0;i<pairs.length;i++)for(let j=i+1;j<pairs.length;j++)if(!pairs[i].some(x=>pairs[j].includes(x)))plans.push([pairs[i],pairs[j]]);assert(plans.length===210,"plans");for(const [i,p] of plans.entries())for(let j=0;j<n;j++)for(let side=0;side<2;side++)game(p[side],p[1-side],seed+i+j*100);}
+ else{const plans=[];for(let i=0;i<pairs.length;i++)for(let j=i+1;j<pairs.length;j++)if(!pairs[i].some(x=>pairs[j].includes(x)))plans.push([pairs[i],pairs[j]]);assert(plans.length===378,"plans");for(const [i,p] of plans.entries())for(let j=0;j<n;j++)for(let side=0;side<2;side++)game(p[side],p[1-side],seed+i+j*100);}
  return {games,roster,table,avgT:dur/games,draw,ko,cyan};
 }
 function checks(t){
@@ -89,4 +89,21 @@ function balance19Checks(t,assert){
  t.state.reels.push({owner:v.id,target:grabbed.id});t.hit(outside,v,10,"hit");assert(near(v.taken,8.5),"third-party reduction");t.hit(grabbed,v,10,"bite");assert(near(v.taken,18.5),"grabbed counter not reduced");t.hit(outside,v,10,"love");assert(near(v.taken,28.5),"dot not reduced");t.state.reels.length=0;t.hit(outside,v,10,"hit");assert(near(v.taken,38.5),"guard ends");
  assert(t.approachDirection(t.classes.mint,100)===1&&t.REEL.counterBiteFactor===1&&t.ULT.dotDamageFactor===1,"team mode profile");return {castGuard:true,castDirectUnchanged:true,rangeBands:true,ordinaryBite:true,counterBite:true,thirdPartyGuard:true,guardEnds:true,modeIsolation:true};
 }
-const qa=checks(setup(game,config));const newQa=newChecks(setup(game,config),assert);const mint=mintChecks(setup(game,config),assert);const balance19=balance19Checks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,balance19,solo:run(setup(game,config),30,55200),team:run(setup(game,config),1,56200,true)},null,2));
+
+function musicChecks(t,assert){
+ Object.assign(t.settings,{mode:"2v2",a1:"sirat",a2:"kao",b1:"immortal",b2:"immortal",practice:true,seed:61001});t.reset();t.start();
+ assert(t.controls.find(c=>c.id==="a1").options.some(o=>o.value==="sirat"),"roster");
+ function ready(){t.reset();t.start();const [b,ally,e,far]=t.state.balls;const x=t.arena.x+220,y=t.arena.y+260;Object.assign(b,{x,y,musicCool:99});Object.assign(ally,{x:x+78,y});Object.assign(e,{x:x+78,y});Object.assign(far,{x:x+300,y:y+130});return [b,ally,e,far];}
+ let [b,ally,e,far]=ready();assert(t.musicStrike(b,e,0),"close strike");assert(Math.abs(e.taken-t.classes.sirat.damage)<1e-8&&ally.taken===0,"melee only enemy");assert(b.musicBeat===1&&b.cool===t.MUSIC.beatGap,"first beat");
+ e.x=b.x+170;assert(!t.musicStrike(b,e,0)&&t.state.shots.length===1,"ranged note");assert(b.musicBeat===0&&Math.abs(b.cool-(t.classes.sirat.rate-t.MUSIC.beatGap))<1e-8,"paired beat");
+ [b,ally,e,far]=ready();b.musicCool=0;t.updateMusic(1/120,t.state.balls);assert(b.musicCast&&b.musicQuoteUntil>0&&!t.state.musicWaves.length,"warning quote");let maximum=0;
+ for(let i=0;i<240;i++){t.state.elapsed+=1/120;t.updateMusic(1/120,t.state.balls);maximum=Math.max(maximum,t.state.musicWaves.length);}
+ assert(Math.abs(e.taken-t.MUSIC.damage*3)<1e-8&&ally.taken===0&&far.taken===0,"three rings single hit each no friendly fire or distant hit");
+ assert(!b.musicCast&&!t.state.musicWaves.length&&maximum>0,"wave cleanup");
+ [b,ally,e,far]=ready();b.musicCool=0;t.updateMusic(1/120,t.state.balls);e.x=b.x+300;e.y=b.y+170;for(let i=0;i<240;i++){t.state.elapsed+=1/120;t.updateMusic(1/120,t.state.balls);}assert(e.taken===0,"dodge");
+ [b,ally,e,far]=ready();b.musicCool=0;t.updateMusic(1/120,t.state.balls);b.stun=.5;t.updateMusic(1/120,t.state.balls);assert(!b.musicCast&&!t.state.musicWaves.length,"interrupt");
+ [b,ally,e,far]=ready();b.musicCool=0;t.updateMusic(1/120,t.state.balls);t.state.elapsed=t.MUSIC.warning;t.updateMusic(1/120,t.state.balls);assert(t.state.musicWaves.length===1,"emission");b.hp=0;t.updateMusic(1/120,t.state.balls);assert(!b.musicCast&&!t.state.musicWaves.length,"KO cancels");
+ t.prepareRestart();assert(t.state.frozen&&!t.state.musicWaves.length,"host reset");t.launch();assert(!t.state.frozen,"host launch");
+ t.settings.mode="1v1";t.reset();assert(t.MUSIC.damage===6.5&&t.MUSIC.cooldown===7,"solo profile");t.settings.mode="2v2";t.reset();assert(t.MUSIC.damage===6&&t.MUSIC.cooldown===7.3,"team profile");return {roster:true,melee:true,notePair:true,threeWaves:true,dodge:true,allyImmune:true,interrupt:true,ko:true,resetLaunch:true,modeProfile:true};
+}
+const qa=checks(setup(game,config)),newQa=newChecks(setup(game,config),assert),mint=mintChecks(setup(game,config),assert),balance19=balance19Checks(setup(game,config),assert),music=musicChecks(setup(game,config),assert);console.log(JSON.stringify({qa,newQa,mint,balance19,music,solo:run(setup(game,config),20,65000),team:run(setup(game,config),1,66000,true)},null,2));

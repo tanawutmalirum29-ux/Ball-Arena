@@ -2,3 +2,6 @@
 @media(orientation:landscape){body:not(.studio-hosted) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,65fr) minmax(0,35fr);height:100dvh;min-height:0;overflow:hidden}body:not(.studio-hosted) #stage{height:100%}body:not(.studio-hosted) canvas{max-height:100%;max-width:100%}body:not(.studio-hosted) #ui{min-height:0;max-height:none;overflow-y:auto}body:not(.studio-hosted) #controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}body:not(.studio-hosted) #ui>h1,body:not(.studio-hosted) #ui>p,body:not(.studio-hosted) #ui>.eyebrow{display:none}}
 
 #unlock-audio{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:auto;max-width:95%;margin:0;}
+
+/* Compact portrait beside each native roster select; hosted controls retain SDK schema. */
+#controls .character-picker{display:flex;align-items:center;gap:8px;min-width:0}#controls .character-picker select{flex:1;min-width:0;width:0}#controls .character-preview{width:36px;height:36px;flex:0 0 36px;border-radius:50%;box-shadow:none;background:transparent;max-height:none;object-fit:contain}

@@ -1,0 +1,618 @@
+{
+  "version": "2.2.20",
+  "baseline": "2411df4a5121adbcfd857ed0fbd3a9a79f472011",
+  "testedBlobs": {
+    "game/js/game.js": "eb2868862e5015ddd57693cee597ecde6fe521cf",
+    "game/js/balance.js": "d3d9911e088af0b86581dd75422764b9b9b06c3c",
+    "game/js/action-audio.js": "1731b9c1e81e62215446ef99da1c372ff4a4f96c",
+    "game/index.html": "d9a3da3de38fb8e198d6b84a4f5bd9ef0655c258",
+    "game/css/style.css": "77505ce74fb6b8620d17d4f5e4575dd6762b2ce5",
+    "tests/balance-test.cjs": "e2e7fcf48b5668191c6b3a0190ef2589871845ca",
+    "game/assets/images/characters/sirat.jpg": "17c41daf9d808b4189b74990f8df857049402574"
+  },
+  "qa": {
+    "qa": {
+      "profileSwitch": true,
+      "wallBodies": true,
+      "wallProjectiles": true,
+      "ultimateImmutable": true,
+      "lunge": true,
+      "cling": true,
+      "reel": true,
+      "loveFields": [
+        4,
+        5
+      ]
+    },
+    "quiz": {
+      "roster": true,
+      "profile": true,
+      "impact": true,
+      "dodge": true,
+      "noFriendlyFire": true,
+      "singleHit": true,
+      "koCancel": true,
+      "threeSheets": true,
+      "resetLaunch": true
+    },
+    "mint": {
+      "roster": true,
+      "hitOnce": true,
+      "dodge": true,
+      "combo": true,
+      "stun": true,
+      "enemyWall": true,
+      "allyWall": true,
+      "KO": true,
+      "reset": true
+    },
+    "balance19": {
+      "castGuard": true,
+      "castDirectUnchanged": true,
+      "rangeBands": true,
+      "ordinaryBite": true,
+      "counterBite": true,
+      "thirdPartyGuard": true,
+      "guardEnds": true,
+      "modeIsolation": true
+    },
+    "music": {
+      "roster": true,
+      "melee": true,
+      "notePair": true,
+      "threeWaves": true,
+      "dodge": true,
+      "allyImmune": true,
+      "interrupt": true,
+      "ko": true,
+      "resetLaunch": true,
+      "modeProfile": true
+    },
+    "portraits": [
+      {
+        "resolution": "1080x1920",
+        "mode": "1v1",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "1080x1920",
+        "mode": "2v2",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "1920x1080",
+        "mode": "1v1",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "1920x1080",
+        "mode": "2v2",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "1080x1080",
+        "mode": "1v1",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "1080x1080",
+        "mode": "2v2",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "720x1280",
+        "mode": "1v1",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "720x1280",
+        "mode": "2v2",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "1280x720",
+        "mode": "1v1",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "1280x720",
+        "mode": "2v2",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "720x720",
+        "mode": "1v1",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      },
+      {
+        "resolution": "720x720",
+        "mode": "2v2",
+        "selector": true,
+        "arena": true,
+        "hud": true,
+        "intro": true,
+        "winner": true,
+        "loser": true,
+        "koHud": true,
+        "deferred": true
+      }
+    ],
+    "syntax": true,
+    "scope": "Mocked DOM/Canvas, draw calls, no live browser"
+  },
+  "oldMatchRegression": {
+    "identicalPairs": 24,
+    "games": 48,
+    "seed": [
+      67000,
+      67011
+    ]
+  },
+  "solo": {
+    "seed": [
+      65000,
+      65019
+    ],
+    "solo": {
+      "games": 1440,
+      "roster": {
+        "kao": [
+          320,
+          151,
+          157,
+          12
+        ],
+        "kla": [
+          320,
+          150,
+          169,
+          1
+        ],
+        "tes": [
+          320,
+          171,
+          141,
+          8
+        ],
+        "ay": [
+          320,
+          152,
+          167,
+          1
+        ],
+        "ing": [
+          320,
+          162,
+          157,
+          1
+        ],
+        "pi": [
+          320,
+          163,
+          156,
+          1
+        ],
+        "nueng": [
+          320,
+          147,
+          171,
+          2
+        ],
+        "mint": [
+          320,
+          150,
+          168,
+          2
+        ],
+        "sirat": [
+          320,
+          180,
+          140,
+          0
+        ]
+      },
+      "table": [
+        [
+          "kao",
+          "kla",
+          21,
+          18,
+          1
+        ],
+        [
+          "kao",
+          "tes",
+          22,
+          12,
+          6
+        ],
+        [
+          "kao",
+          "ay",
+          17,
+          22,
+          1
+        ],
+        [
+          "kao",
+          "ing",
+          13,
+          26,
+          1
+        ],
+        [
+          "kao",
+          "pi",
+          27,
+          12,
+          1
+        ],
+        [
+          "kao",
+          "nueng",
+          20,
+          19,
+          1
+        ],
+        [
+          "kao",
+          "mint",
+          11,
+          28,
+          1
+        ],
+        [
+          "kao",
+          "sirat",
+          20,
+          20,
+          0
+        ],
+        [
+          "kla",
+          "tes",
+          13,
+          27,
+          0
+        ],
+        [
+          "kla",
+          "ay",
+          14,
+          26,
+          0
+        ],
+        [
+          "kla",
+          "ing",
+          30,
+          10,
+          0
+        ],
+        [
+          "kla",
+          "pi",
+          19,
+          21,
+          0
+        ],
+        [
+          "kla",
+          "nueng",
+          10,
+          30,
+          0
+        ],
+        [
+          "kla",
+          "mint",
+          27,
+          13,
+          0
+        ],
+        [
+          "kla",
+          "sirat",
+          19,
+          21,
+          0
+        ],
+        [
+          "tes",
+          "ay",
+          18,
+          22,
+          0
+        ],
+        [
+          "tes",
+          "ing",
+          17,
+          23,
+          0
+        ],
+        [
+          "tes",
+          "pi",
+          27,
+          13,
+          0
+        ],
+        [
+          "tes",
+          "nueng",
+          27,
+          12,
+          1
+        ],
+        [
+          "tes",
+          "mint",
+          24,
+          15,
+          1
+        ],
+        [
+          "tes",
+          "sirat",
+          19,
+          21,
+          0
+        ],
+        [
+          "ay",
+          "ing",
+          16,
+          24,
+          0
+        ],
+        [
+          "ay",
+          "pi",
+          13,
+          27,
+          0
+        ],
+        [
+          "ay",
+          "nueng",
+          22,
+          18,
+          0
+        ],
+        [
+          "ay",
+          "mint",
+          16,
+          24,
+          0
+        ],
+        [
+          "ay",
+          "sirat",
+          15,
+          25,
+          0
+        ],
+        [
+          "ing",
+          "pi",
+          18,
+          22,
+          0
+        ],
+        [
+          "ing",
+          "nueng",
+          17,
+          23,
+          0
+        ],
+        [
+          "ing",
+          "mint",
+          24,
+          16,
+          0
+        ],
+        [
+          "ing",
+          "sirat",
+          20,
+          20,
+          0
+        ],
+        [
+          "pi",
+          "nueng",
+          30,
+          10,
+          0
+        ],
+        [
+          "pi",
+          "mint",
+          19,
+          21,
+          0
+        ],
+        [
+          "pi",
+          "sirat",
+          19,
+          21,
+          0
+        ],
+        [
+          "nueng",
+          "mint",
+          18,
+          22,
+          0
+        ],
+        [
+          "nueng",
+          "sirat",
+          17,
+          23,
+          0
+        ],
+        [
+          "mint",
+          "sirat",
+          11,
+          29,
+          0
+        ]
+      ],
+      "avgT": 13.627228009259097,
+      "draw": 14,
+      "ko": 1440,
+      "cyan": 687
+    }
+  },
+  "team": {
+    "seed": "66000+i; both sides",
+    "team": {
+      "games": 756,
+      "roster": {
+        "kao": [
+          336,
+          173,
+          163,
+          0
+        ],
+        "kla": [
+          336,
+          178,
+          158,
+          0
+        ],
+        "tes": [
+          336,
+          189,
+          147,
+          0
+        ],
+        "ay": [
+          336,
+          161,
+          175,
+          0
+        ],
+        "ing": [
+          336,
+          199,
+          137,
+          0
+        ],
+        "pi": [
+          336,
+          154,
+          181,
+          1
+        ],
+        "nueng": [
+          336,
+          145,
+          190,
+          1
+        ],
+        "mint": [
+          336,
+          149,
+          186,
+          1
+        ],
+        "sirat": [
+          336,
+          162,
+          173,
+          1
+        ]
+      },
+      "table": [],
+      "avgT": 13.788161375661232,
+      "draw": 1,
+      "ko": 756,
+      "cyan": 374
+    }
+  }
+}

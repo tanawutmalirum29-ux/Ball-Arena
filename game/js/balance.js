@@ -1,4 +1,4 @@
-/* Ball Arena v2.2.19 — independent immutable defaults; decimal values are not rounded at runtime.
+/* Ball Arena v2.2.20 — independent immutable defaults; decimal values are not rounded at runtime.
  * Counts are integer-valued numbers. Time is seconds; distance is world units; damage is HP.
  * Each reset builds a fresh mode profile, so switching modes cannot leak previous overrides.
  */
@@ -113,6 +113,19 @@ const BallArenaBalance = (() => {
         "type": "stick",
         "stick": true,
         "approach": 500.000
+      },
+      "sirat": {
+        "name": "SIRAT",
+        "label": "ครูศิรัต · Ranat Rhythm",
+        "color": "#649fff",
+        "hp": 100.000,
+        "speed": 238.000,
+        "damage": 3.800,
+        "rate": 0.950,
+        "type": "shot",
+        "bullet": 620.000,
+        "slow": 0.140,
+        "music": true
       },
       "immortal": {
         "name": "IMMORTAL",
@@ -306,6 +319,25 @@ const BallArenaBalance = (() => {
       "retreatFactor": 0.800,
       "holdFactor": 0.250
     },
+    "MUSIC": {
+      "beatGap": 0.150,
+      "meleeRange": 92.000,
+      "noteRadius": 7.000,
+      "meleeKick": 24.000,
+      "initial": 2.800,
+      "cooldown": 7.000,
+      "triggerRange": 215.000,
+      "radius": 210.000,
+      "warning": 0.350,
+      "interval": 0.420,
+      "travel": 0.460,
+      "fade": 0.160,
+      "count": 3.000,
+      "damage": 6.500,
+      "slow": 0.250,
+      "kick": 45.000,
+      "quote": "สาระแน!"
+    },
     "COMBAT": {
       "slowFactor": 0.610,
       "stunFactor": 0.340,
@@ -378,6 +410,10 @@ const BallArenaBalance = (() => {
           "sharkCooldown": 4.000
         }
       },
+      "MUSIC": {
+        "damage": 6.000,
+        "cooldown": 7.300
+      },
       "LOVE": {
         "dps": 5.900
       },
@@ -408,5 +444,5 @@ const BallArenaBalance = (() => {
  function freeze(value){if(value&&typeof value==='object'){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;}
  freeze(base);freeze(modes);
  function merge(target,patch){for(const [key,value] of Object.entries(patch)){if(value&&typeof value==='object'&&!Array.isArray(value))merge(target[key]??={},value);else target[key]=value;}return target;}
- return Object.freeze({version:'2.2.19',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
+ return Object.freeze({version:'2.2.20',base,modes,create(mode){return merge(JSON.parse(JSON.stringify(base)),modes[mode==='2v2'?'2v2':'1v1']);}});
 })();
